@@ -19,7 +19,7 @@ This release has 2 new features and 1 fix. 1 maintenance commit (tests, build, C
 
 ### Fixed
 
-- Link conversion drops the `\(` / `\)` escape, so a link to a file with an unbalanced parenthesis stops parsing (#49)
+- Link conversion drops the `\(` / `\)` escape, so a link to a file with an unbalanced parenthesis stops parsing ([#49](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/49))
 
 ## 6.10.0
 
@@ -45,7 +45,7 @@ This release has 2 new features and 1 documentation change. 2 maintenance commit
 
 ### New
 
-- Strict resolution: resolve a name-only link when exactly one file matches (#48)
+- Strict resolution: resolve a name-only link when exactly one file matches ([#48](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/48))
 - **settings:** add the command switches for the context-menu commands
 
 ### Documentation
@@ -58,7 +58,7 @@ This release has 2 new features and 7 documentation changes. 3 maintenance commi
 
 ### New
 
-- Consistent markdown links behavior in bases (#47)
+- Consistent markdown links behavior in bases ([#47](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/47))
 - **conversion:** preview folder and vault runs before they write
 
 ### Documentation
@@ -125,7 +125,7 @@ This release has 1 new feature and 2 documentation changes.
 
 ### New
 
-- \[FR\] Format links inserted by `[[` autocomplete with the configured style (angle brackets, leading dot) (#46)
+- \[FR\] Format links inserted by `[[` autocomplete with the configured style (angle brackets, leading dot) ([#46](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/46))
 
 ### Documentation
 
@@ -175,7 +175,7 @@ This release has 1 new feature. 2 maintenance commits (tests, build, CI, refacto
 
 ### New
 
-- \[FR\] Exclude links by target path or extension from conversion (#45)
+- \[FR\] Exclude links by target path or extension from conversion ([#45](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/45))
 
 ## 6.2.3
 
@@ -183,7 +183,7 @@ This release has 1 fix. 2 maintenance commits (tests, build, CI, refactoring, de
 
 ### Fixed
 
-- \[BUG\] Converting a note rewrites a wikilink inside a heading, changing the heading's text and breaking links to it (#44)
+- \[BUG\] Converting a note rewrites a wikilink inside a heading, changing the heading's text and breaking links to it ([#44](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/44))
 
 ## 6.2.2
 
@@ -191,7 +191,7 @@ This release has 1 fix and 3 documentation changes. 3 maintenance commits (tests
 
 ### Fixed
 
-- \[BUG\] Converting a link to a heading containing < or > produces a link that no longer parses (#43)
+- \[BUG\] Converting a link to a heading containing < or > produces a link that no longer parses ([#43](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/43))
 
 ### Documentation
 
@@ -428,7 +428,7 @@ This release has 1 new feature. 1 maintenance commit (tests, build, CI, refactor
 
 ### New
 
-- \[FR\] Support file:/// links (#35)
+- \[FR\] Support file:/// links ([#35](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/35))
 
 ## 4.0.0
 
@@ -436,7 +436,7 @@ This release has 1 new feature.
 
 ### New
 
-- \[FR\] Convert on save (#36)
+- \[FR\] Convert on save ([#36](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/36))
 
 ## 3.4.13
 
@@ -696,7 +696,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Update libs (#22)
+- Update libs ([#22](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/22))
 
 ## 2.13.9
 
@@ -704,7 +704,7 @@ This release has 2 other changes.
 
 ### Other changes
 
-- Update libs (#22)
+- Update libs ([#22](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/22))
 - Update types
 
 ## 2.13.8
@@ -717,7 +717,7 @@ This release has 1 other change.
 
 ### Other changes
 
-- Improve error handling (#21)
+- Improve error handling ([#21](https://github.com/mnaoumov/obsidian-advanced-link-format/issues/21))
 
 ## 2.13.6
 
