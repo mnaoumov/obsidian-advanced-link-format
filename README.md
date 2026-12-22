@@ -4,7 +4,7 @@
 
 Formats new and existing links: angle brackets, relative paths with `./`, Markdown style, link text from a title property. Converts links in bulk, demotes embeds to links, and resolves links strictly or by `GitHub` heading anchors.
 
-Formerly named `Better Markdown Links`: the plugin id `better-markdown-links`, your settings and your hotkeys stay the same.
+> formerly known as `Better Markdown Links`, see [Rebranding](#rebranding) section for more details
 
 <!-- markdownlint-disable MD033 -->
 
@@ -106,6 +106,18 @@ More: [Link titles](https://mnaoumov.dev/obsidian-advanced-link-format/guides/li
 | [`Wikilinks to MDLinks`](https://community.obsidian.md/plugins/wikilinks-to-mdlinks-obsidian) | Toggles the link under the cursor between wikilink and Markdown | Broader conversion scope: a selection, note, folder or vault to one style |
 
 Last searched for similar plugins on 2026-11-23.
+
+## Rebranding
+
+This plugin was formerly known as `Better Markdown Links`.
+
+The plugin extends Obsidian's own `New link format` setting with more formats, and it grew to resolve links as well as write them. That's why it got a new name.
+
+However, for the backward compatibility, the previous id `better-markdown-links` is still used internally, so your settings and hotkeys stay the same, and you might find it
+
+- in plugin folder name;
+- in plugin URL;
+- in the [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/) entry under [Documentation](#documentation).
 
 ## Support
 
