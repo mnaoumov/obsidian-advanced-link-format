@@ -13,6 +13,7 @@ import type {
   TFile
 } from 'obsidian';
 
+import { FILE_SYSTEM_TIMEOUT_MESSAGE } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import {
@@ -91,7 +92,10 @@ import { getLinkTargetExclusionPredicate } from '../conversion/link-target-exclu
 // eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { toGitHubHeadingAnchorLink } from '../github-heading-anchors/github-heading-anchor-link.ts';
 // eslint-disable-next-line import-x/first -- vi.mock must precede imports.
-import { BetterMarkdownLinksComponent } from './better-markdown-links-component.ts';
+import {
+  BetterMarkdownLinksComponent,
+  POSTPONED_CONVERSION_DELAY_IN_MILLISECONDS
+} from './better-markdown-links-component.ts';
 
 interface CommandsHolder {
   // eslint-disable-next-line typescript-dev-toolkit/readonly-interface-members -- The fixture installs its command stub after creating the app.
@@ -475,6 +479,74 @@ describe('BetterMarkdownLinksComponent', () => {
       vi.spyOn(context.app.vault, 'cachedRead').mockRejectedValue(new Error('boom'));
 
       await expect(handleModify(context.component, makeTFile('note.md'))).rejects.toThrow('boom');
+    });
+
+    describe('while the vault is busy', () => {
+      beforeEach(() => {
+        vi.useFakeTimers();
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      async function modifyWhileBusy(context: TestContext): Promise<TFile> {
+        const file = castTo<TFile>(context.app.vault.getFileByPath('note.md'));
+        const modifying = handleModify(context.component, file);
+        await vi.advanceTimersByTimeAsync(POSTPONED_CONVERSION_DELAY_IN_MILLISECONDS / 4);
+        await modifying;
+        return file;
+      }
+
+      it('should retry a read that timed out', async () => {
+        const context = createContext({ files: { 'note.md': NOTE_CONTENT } });
+        vi.spyOn(context.app.vault, 'cachedRead').mockRejectedValueOnce(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+
+        await modifyWhileBusy(context);
+
+        expect(vi.mocked(parseMetadata)).toHaveBeenCalledOnce();
+      });
+
+      it('should convert the note a minute later, once, when every retry timed out', async () => {
+        const context = createContext({ files: { 'note.md': NOTE_CONTENT } });
+        const cachedRead = vi.spyOn(context.app.vault, 'cachedRead').mockRejectedValue(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+        await modifyWhileBusy(context);
+        await modifyWhileBusy(context);
+        expect(vi.mocked(parseMetadata)).not.toHaveBeenCalled();
+
+        cachedRead.mockResolvedValue(NOTE_CONTENT);
+        await vi.advanceTimersByTimeAsync(POSTPONED_CONVERSION_DELAY_IN_MILLISECONDS * 2);
+
+        expect(vi.mocked(parseMetadata)).toHaveBeenCalledOnce();
+      });
+
+      it('should not convert later a note deleted meanwhile', async () => {
+        const context = createContext({ files: { 'note.md': NOTE_CONTENT } });
+        const cachedRead = vi.spyOn(context.app.vault, 'cachedRead').mockRejectedValue(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+        const file = await modifyWhileBusy(context);
+        await context.app.vault.delete(file);
+        cachedRead.mockClear();
+
+        await vi.advanceTimersByTimeAsync(POSTPONED_CONVERSION_DELAY_IN_MILLISECONDS);
+
+        expect(cachedRead).not.toHaveBeenCalled();
+      });
+
+      it('should convert nothing later once unloaded', async () => {
+        const context = createContext({ files: { 'note.md': NOTE_CONTENT } });
+        const cachedRead = vi.spyOn(context.app.vault, 'cachedRead').mockRejectedValue(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+        context.component.load();
+        await modifyWhileBusy(context);
+        context.component.unload();
+        // One already being read when the plugin is switched off is not postponed either.
+        await modifyWhileBusy(context);
+        cachedRead.mockClear();
+
+        await vi.advanceTimersByTimeAsync(POSTPONED_CONVERSION_DELAY_IN_MILLISECONDS);
+
+        expect(cachedRead).not.toHaveBeenCalled();
+      });
     });
 
     it('should probe the note own content rather than its cached metadata', async () => {

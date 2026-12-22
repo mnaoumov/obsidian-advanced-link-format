@@ -13,6 +13,10 @@ import type {
 import { GenerateMarkdownLinkDefaultParamsComponent } from '@mnaoumov/obsidian-lib/components/generate-markdown-link-default-params-component';
 import { LayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
 import {
+  isFileSystemTimeoutError,
+  retryOnFileSystemTimeout
+} from '@mnaoumov/obsidian-lib/file-system-timeout';
+import {
   convertLink,
   extractReferenceFile
 } from '@mnaoumov/obsidian-lib/link';
@@ -22,7 +26,10 @@ import {
 } from '@mnaoumov/obsidian-lib/metadata-cache';
 import { isReferenceInHeading } from '@mnaoumov/obsidian-lib/reference';
 import { abortSignalAny } from '@mnaoumov/typescript-lib/abort-controller';
-import { convertAsyncToSync } from '@mnaoumov/typescript-lib/async';
+import {
+  convertAsyncToSync,
+  invokeAsyncSafely
+} from '@mnaoumov/typescript-lib/async';
 import { SilentError } from '@mnaoumov/typescript-lib/error';
 import {
   normalizeOptionalProperties,
@@ -46,6 +53,11 @@ import { EditorSaveFileCommandPatchComponent } from './patches/editor-save-file-
 import { TextFileViewSavePatchComponent } from './patches/text-file-view-save-patch-component.ts';
 import { WorkspaceOpenLinkTextPatchComponent } from './patches/workspace-open-link-text-patch-component.ts';
 
+/**
+ * How long a note whose conversion the busy vault did not allow waits before it is converted again.
+ */
+export const POSTPONED_CONVERSION_DELAY_IN_MILLISECONDS = 60_000;
+
 interface BetterMarkdownLinksComponentConstructorParams {
   readonly abortSignalComponent: AbortSignalComponent;
   readonly app: App;
@@ -59,6 +71,7 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
   private readonly consoleDebugComponent: ConsoleDebugComponent;
   private readonly linkConverter: LinkConverter;
   private readonly pluginSettingsComponent: PluginSettingsComponent;
+  private readonly postponedConversionTimeoutIds = new Map<TFile, number>();
   private readonly processFileAbortControllers = new Map<string, AbortController>();
   private readonly saveCommandFilePaths = new Set<string>();
 
@@ -94,6 +107,13 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
 
   public markSaveCommand(path: string): void {
     this.saveCommandFilePaths.add(path);
+  }
+
+  public override onunload(): void {
+    for (const file of this.postponedConversionTimeoutIds.keys()) {
+      this.cancelPostponedConversion(file);
+    }
+    super.onunload();
   }
 
   protected override onLayoutReady(): void {
@@ -162,6 +182,16 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
     );
   }
 
+  private cancelPostponedConversion(file: TFile): void {
+    const timeoutId = this.postponedConversionTimeoutIds.get(file);
+    if (timeoutId === undefined) {
+      return;
+    }
+
+    window.clearTimeout(timeoutId);
+    this.postponedConversionTimeoutIds.delete(file);
+  }
+
   private async handleModify(file: TAbstractFile): Promise<void> {
     this.abortSignalComponent.abortSignal.throwIfAborted();
 
@@ -185,7 +215,32 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
     );
   }
 
+  /**
+   * Converts a note again later. Nobody asked for an automatic conversion by hand, so a vault that stays busy through
+   * every retry is not reported as an error: the note is converted a minute later, or at its next trigger if that comes
+   * first.
+   *
+   * @param file - The note.
+   */
+  private postponeConversion(file: TFile): void {
+    if (this.isUnloaded()) {
+      return;
+    }
+
+    this.cancelPostponedConversion(file);
+    this.postponedConversionTimeoutIds.set(
+      file,
+      window.setTimeout(() => {
+        this.postponedConversionTimeoutIds.delete(file);
+        if (this.app.vault.getFileByPath(file.path) === file) {
+          invokeAsyncSafely(() => this.processFile(file));
+        }
+      }, POSTPONED_CONVERSION_DELAY_IN_MILLISECONDS)
+    );
+  }
+
   private async processFile(file: TFile): Promise<void> {
+    this.cancelPostponedConversion(file);
     let processFileAbortController = this.processFileAbortControllers.get(file.path);
     processFileAbortController?.abort(new SilentError(`File ${file.path} is already being processed`));
     this.processFileAbortControllers.delete(file.path);
@@ -216,7 +271,7 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
       // convert must not write, and this one now cannot: parsing the content answers the same question with
       // no view, no cache and no save involved. The conversion itself still flushes, because a rewrite that
       // did not would be clobbered by the editor's own next save.
-      const content = await this.readContentSafe(file);
+      const content = await this.readContentSafe(file, combinedAbortSignal);
       combinedAbortSignal.throwIfAborted();
       if (content === null) {
         return;
@@ -273,13 +328,18 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
           file
         });
       }
+    } catch (error) {
+      if (!isFileSystemTimeoutError(error)) {
+        throw error;
+      }
+      this.postponeConversion(file);
     } finally {
       this.processFileAbortControllers.delete(file.path);
     }
   }
 
   /**
-   * Reads the note's content, tolerating a note that is deleted while the read is in flight.
+   * Reads the note's content, waiting out a busy vault and tolerating a note that is deleted while the read is in flight.
    *
    * The automatic triggers are all reactions to something that has already happened, so the note can be
    * gone by the time the reaction runs. `getCacheSafe()`, which this probe used to call, answered `null`
@@ -287,11 +347,16 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
    * from surfacing as an error notice.
    *
    * @param file - The note to read.
+   * @param abortSignal - Ends the wait.
    * @returns The content, or `null` if the note no longer exists.
    */
-  private async readContentSafe(file: TFile): Promise<null | string> {
+  private async readContentSafe(file: TFile, abortSignal: AbortSignal): Promise<null | string> {
     try {
-      return await this.app.vault.cachedRead(file);
+      return await retryOnFileSystemTimeout({
+        abortSignal,
+        operationFunction: () => this.app.vault.cachedRead(file),
+        operationName: `Read '${file.path}'`
+      });
     } catch (error) {
       if (file.deleted) {
         return null;
