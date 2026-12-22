@@ -50,8 +50,8 @@ describe('an earlier generateMarkdownLink patch', () => {
         await app.plugins.disablePlugin(pluginId);
         const hasOwnMethod = Object.hasOwn(fileManager, 'generateMarkdownLink');
         const below = fileManager.generateMarkdownLink;
-        fileManager.generateMarkdownLink = function generateMarkdownLink(file, sourcePath, subpath, alias): string {
-          return below.call(this, file, sourcePath, subpath, alias ?? EARLIER_ALIAS);
+        fileManager.generateMarkdownLink = function generateMarkdownLink(file, sourcePath, subpath, alias = EARLIER_ALIAS): string {
+          return below.call(this, file, sourcePath, subpath, alias);
         };
         await app.plugins.enablePlugin(pluginId);
 
