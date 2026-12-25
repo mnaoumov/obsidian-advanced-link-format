@@ -340,7 +340,7 @@ describe('Plugin', () => {
     const children = addChildSpy.mock.calls.map((call) => call[0]);
     const settingsComponent = children.find((child) => child instanceof PluginSettingsComponent);
     const bulkOperationCommitComponent = children.find((child) => child instanceof BulkOperationCommitComponent);
-    const undoCommandHandler = registerCommandHandlersSpy.mock.calls[1]?.[0]()
+    const undoCommandHandler = registerCommandHandlersSpy.mock.calls[2]?.[0]()
       .find((handler) => handler instanceof UndoBulkOperationCommandHandler);
     if (!settingsComponent || !bulkOperationCommitComponent || !undoCommandHandler) {
       throw new Error('The plugin did not wire up bulk-operation commits.');
@@ -452,22 +452,22 @@ describe('Plugin', () => {
     expect(migrationParams().getProposedSettings()).toBeNull();
   });
 
-  it('should register the plugin command handlers after the base command handler', async () => {
+  it('should register the plugin command handlers after the two sets the base registers', async () => {
     const registerCommandHandlersSpy = vi.spyOn(CommandHandlerComponent.prototype, 'registerCommandHandlers');
 
     await createLoadedPlugin();
 
-    expect(registerCommandHandlersSpy).toHaveBeenCalledTimes(2);
+    expect(registerCommandHandlersSpy).toHaveBeenCalledTimes(3);
   });
 
-  it('should register the twelve conversion and four demotion command handlers plus the undo bulk operation, report bug and open demo vault commands', async () => {
+  it('should register the twelve conversion and four demotion command handlers plus the undo bulk operation and open demo vault commands', async () => {
     const registerCommandHandlersSpy = vi.spyOn(CommandHandlerComponent.prototype, 'registerCommandHandlers');
 
     await createLoadedPlugin();
 
     // The handlers are built lazily by a factory, so build them here.
-    const commandHandlerFactory = registerCommandHandlersSpy.mock.calls[1]?.[0];
-    expect(commandHandlerFactory?.()).toHaveLength(19);
+    const commandHandlerFactory = registerCommandHandlersSpy.mock.calls[2]?.[0];
+    expect(commandHandlerFactory?.()).toHaveLength(18);
   });
 
   it('should declare no api before it has loaded', () => {
@@ -497,15 +497,15 @@ describe('Plugin', () => {
     );
   });
 
-  it('should register the report bug command via its command handler', async () => {
+  it('should register the community commands, which the base builds from its GitHub repository', async () => {
     const plugin = new Plugin(app, manifest);
     const addCommandSpy = vi.spyOn(plugin, 'addCommand');
 
     await plugin.onload();
 
-    expect(addCommandSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'report-bug' })
-    );
+    for (const id of ['report-bug', 'request-feature', 'start-discussion']) {
+      expect(addCommandSpy).toHaveBeenCalledWith(expect.objectContaining({ id }));
+    }
   });
 });
 
