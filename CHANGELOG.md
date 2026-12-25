@@ -1,5 +1,29 @@
 # CHANGELOG
 
+## 7.0.0
+
+This release has 1 breaking change, 2 new features, 2 fixes and 3 documentation changes. 5 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### Breaking changes
+
+- **api:** name the plugin API's link options by syntax and path format
+
+### New
+
+- **settings:** rename `Link style` to `Link syntax` and `Link path style` to `Link path format`
+- **commands:** add `Request a feature` and `Start a discussion`
+
+### Fixed
+
+- **settings:** never save the defaults over settings that could not be read
+- **automatic-conversion:** convert a note later when the vault is too busy
+
+### Documentation
+
+- **readme:** present the former name the same way as the other renamed plugins
+- **demo-vault:** leave the start-note welcome out of the docs site
+- **changelog:** link issue references
+
 ## 6.11.1
 
 This release has 1 fix. 1 maintenance commit (tests, build, CI, refactoring, dependencies) is not listed.

@@ -1,11 +1,11 @@
 {
   "id": "better-markdown-links",
   "name": "Advanced Link Format",
-  "version": "6.11.1",
+  "version": "7.0.0",
   "description": "Formats new and existing links: angle brackets, relative paths with ./, Markdown style, link text from a title property. Converts links in bulk, demotes embeds to links, and resolves links strictly or by GitHub heading anchors.",
   "author": "mnaoumov",
   "authorUrl": "https://github.com/mnaoumov/",
   "isDesktopOnly": false,
-  "minAppVersion": "1.15.1",
+  "minAppVersion": "1.16.2",
   "fundingUrl": "https://www.buymeacoffee.com/mnaoumov"
 }
