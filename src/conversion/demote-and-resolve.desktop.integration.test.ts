@@ -15,7 +15,7 @@
  * - and the invariant that makes the last one safe: the AUTOMATIC conversion paths must never create a
  *   note, however the settings are set, because they fire on every save.
  *
- * It also covers the force-Markdown link style and the force-relative link PATH style, each both as a
+ * It also covers the force-Markdown link syntax and the force-relative link PATH format, each both as a
  * setting and as its own command, against a vault whose own `Use [[Wikilinks]]` and `New link format`
  * settings say otherwise — the one thing no unit test can prove.
  *
@@ -219,7 +219,7 @@ const ALIASED_NOTE_CONTENT = '---\naliases:\n  - The Simple One\n---\n\nbody\n';
 const RIVAL_ALIASED_NOTE_PATH = 'Rival aliased target.md';
 const EMBED_TARGET_PATH = 'Embed target.md';
 // A target one folder down from the root, where the source files live: the only shape in which the
-// shortest, relative and absolute path styles all write something different.
+// shortest, relative and absolute path formats all write something different.
 const NESTED_TARGET_BASENAME = 'Deep target';
 const NESTED_TARGET_PATH = `Sub/${NESTED_TARGET_BASENAME}.md`;
 const OTHER_TARGET_PATH = 'Other target.md';
@@ -382,7 +382,7 @@ describe('demote embeds and resolve unresolved links (Desktop)', () => {
         selectionMarker: nestedLink,
         settings: {},
         settledMarker: './',
-        sourceKey: 'path-style-selection'
+        sourceKey: 'path-format-selection'
       });
 
       expect(result.content).toBe(`[[./Sub/Deep target]]\n\nsome prose in between\n\n${nestedLink}`);
@@ -531,9 +531,9 @@ describe('demote embeds and resolve unresolved links (Desktop)', () => {
 
       expect(result.createdNotePaths).toContain('A brand new note.md');
       // Deliberately NOT asserting the link became a markdown link. The conversion runs at
-      // `LinkStyle.ObsidianSettingsDefault`, and the test vault leaves Obsidian's own `Use [[Wikilinks]]`
-      // setting on, so the link correctly stays a wikilink - pointed at the new note, not restyled. The
-      // `forcing the markdown link style` scenarios below are the ones that override that setting.
+      // `LinkSyntax.ObsidianSettingsDefault`, and the test vault leaves Obsidian's own `Use [[Wikilinks]]`
+      // setting on, so the link correctly stays a wikilink - pointed at the new note, not reformatted. The
+      // `forcing the markdown link syntax` scenarios below are the ones that override that setting.
     });
 
     it('should leave an unresolved wikilink alone when both settings are disabled', async () => {
@@ -551,14 +551,14 @@ describe('demote embeds and resolve unresolved links (Desktop)', () => {
   // The capability inherited from `Consistent Attachments and Links`: writing markdown links even in a vault
   // whose own `Use [[Wikilinks]]` setting says otherwise. The test vault leaves that setting ON, so a
   // wikilink surviving as a wikilink is the baseline these two scenarios have to beat.
-  describe('forcing the markdown link style', () => {
-    it('should leave a wikilink alone when the link style follows the Obsidian setting', async () => {
+  describe('forcing the markdown link syntax', () => {
+    it('should leave a wikilink alone when the link syntax follows the Obsidian setting', async () => {
       const result = await runScenario({
         commandId: CONVERT_COMMAND_ID,
         companions: { [EMBED_TARGET_PATH]: 'body\n' },
         content: '[[Embed target]]',
         settings: {},
-        sourceKey: 'link-style-baseline'
+        sourceKey: 'link-syntax-baseline'
       });
 
       expect(result.content).toBe('[[Embed target]]');
@@ -571,21 +571,21 @@ describe('demote embeds and resolve unresolved links (Desktop)', () => {
         content: '[[Embed target]]',
         settings: {},
         settledMarker: '](',
-        sourceKey: 'link-style-command'
+        sourceKey: 'link-syntax-command'
       });
 
       expect(result.content).toContain(`](<${EMBED_TARGET_PATH}>)`);
       expect(result.content).not.toContain('[[');
     });
 
-    it('should force markdown on the plain convert command when the Markdown link style is selected', async () => {
+    it('should force markdown on the plain convert command when the Markdown link syntax is selected', async () => {
       const result = await runScenario({
         commandId: CONVERT_COMMAND_ID,
         companions: { [EMBED_TARGET_PATH]: 'body\n' },
         content: '[[Embed target]]',
         settings: { linkStyleMode: LinkStyleMode.Markdown },
         settledMarker: '](',
-        sourceKey: 'link-style-setting'
+        sourceKey: 'link-syntax-setting'
       });
 
       expect(result.content).toContain(`](<${EMBED_TARGET_PATH}>)`);
@@ -611,7 +611,7 @@ describe('demote embeds and resolve unresolved links (Desktop)', () => {
 
     // The automatic triggers rewrite every save, so a frontmatter wikilink converted there would be converted
     // again on every edit of the note.
-    it('should leave a frontmatter wikilink alone on the automatic save path in the Markdown link style', async () => {
+    it('should leave a frontmatter wikilink alone on the automatic save path in the Markdown link syntax', async () => {
       const result = await runScenario({
         commandId: SAVE_COMMAND_ID,
         companions: { [EMBED_TARGET_PATH]: 'body\n' },
@@ -643,14 +643,14 @@ describe('demote embeds and resolve unresolved links (Desktop)', () => {
   // The capability inherited from `Consistent Attachments and Links`' `Convert all link paths to relative`.
   // The test vault leaves Obsidian's own `New link format` at its default, so a link that is already in
   // its shortest form surviving untouched is the baseline these scenarios have to beat.
-  describe('forcing the relative link path style', () => {
-    it('should leave a shortest-form link alone when the path style follows the Obsidian setting', async () => {
+  describe('forcing the relative link path format', () => {
+    it('should leave a shortest-form link alone when the path format follows the Obsidian setting', async () => {
       const result = await runScenario({
         commandId: CONVERT_COMMAND_ID,
         companions: { [NESTED_TARGET_PATH]: 'body\n' },
         content: `[[${NESTED_TARGET_BASENAME}]]`,
         settings: {},
-        sourceKey: 'path-style-baseline'
+        sourceKey: 'path-format-baseline'
       });
 
       expect(result.content).toBe(`[[${NESTED_TARGET_BASENAME}]]`);
@@ -665,20 +665,20 @@ describe('demote embeds and resolve unresolved links (Desktop)', () => {
         content: `[[${NESTED_TARGET_BASENAME}]]`,
         settings: {},
         settledMarker: './',
-        sourceKey: 'path-style-command'
+        sourceKey: 'path-format-command'
       });
 
       expect(result.content).toBe('[[./Sub/Deep target]]');
     });
 
-    it('should force relative on the plain convert command when the relative path style is selected', async () => {
+    it('should force relative on the plain convert command when the relative path format is selected', async () => {
       const result = await runScenario({
         commandId: CONVERT_COMMAND_ID,
         companions: { [NESTED_TARGET_PATH]: 'body\n' },
         content: `[[${NESTED_TARGET_BASENAME}]]`,
         settings: { linkPathStyleMode: LinkPathStyleMode.RelativePathToTheSource },
         settledMarker: './',
-        sourceKey: 'path-style-setting'
+        sourceKey: 'path-format-setting'
       });
 
       expect(result.content).toBe('[[./Sub/Deep target]]');
@@ -693,7 +693,7 @@ describe('demote embeds and resolve unresolved links (Desktop)', () => {
         content: `[[${NESTED_TARGET_BASENAME}]]`,
         settings: { shouldUseLeadingDotForRelativePaths: false },
         settledMarker: 'Sub/',
-        sourceKey: 'path-style-no-dot'
+        sourceKey: 'path-format-no-dot'
       });
 
       expect(result.content).toBe('[[Sub/Deep target]]');
@@ -852,7 +852,7 @@ async function resetNameLookups(): Promise<void> {
  */
 async function runScenario(params: RunScenarioParams): Promise<ScenarioResult> {
   return evalInObsidian({
-    async callback({ app, commandId, companions, content, dirtyPrefix, explicitCommandMode, lib: { useVaultConfig }, obsidianModule, obsidianSettingsDefaultPathStyle, obsidianSettingsDefaultStyle, pluginId, selectionMarker, settings, settledAbsentMarker, settledMarker, sourcePath }): Promise<ScenarioResult> {
+    async callback({ app, commandId, companions, content, dirtyPrefix, explicitCommandMode, lib: { useVaultConfig }, obsidianModule, obsidianSettingsDefaultPathFormat, obsidianSettingsDefaultSyntax, pluginId, selectionMarker, settings, settledAbsentMarker, settledMarker, sourcePath }): Promise<ScenarioResult> {
       const EDITOR_WAIT_ATTEMPTS = 50;
       const EDITOR_WAIT_INTERVAL_IN_MILLISECONDS = 50;
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 3000;
@@ -868,10 +868,10 @@ async function runScenario(params: RunScenarioParams): Promise<ScenarioResult> {
       await useVaultConfig({ values: { newLinkFormat: 'shortest', useMarkdownLinks: false } });
 
       await (settingTab as TestableSettingsTab).pluginSettingsComponent.editAndSave((pluginSettings) => {
-        // Pinned so the scenarios assert the conversion, not the ambient link style.
+        // Pinned so the scenarios assert the conversion, not the ambient link syntax.
         pluginSettings.linkConversionMode = settings.linkConversionMode ?? explicitCommandMode;
-        pluginSettings.linkStyleMode = settings.linkStyleMode ?? obsidianSettingsDefaultStyle;
-        pluginSettings.linkPathStyleMode = settings.linkPathStyleMode ?? obsidianSettingsDefaultPathStyle;
+        pluginSettings.linkStyleMode = settings.linkStyleMode ?? obsidianSettingsDefaultSyntax;
+        pluginSettings.linkPathStyleMode = settings.linkPathStyleMode ?? obsidianSettingsDefaultPathFormat;
         pluginSettings.shouldUseAngleBrackets = true;
         // Pinned rather than left at the plugin default, because the forced-relative scenarios assert the
         // dot it writes.
@@ -940,8 +940,8 @@ async function runScenario(params: RunScenarioParams): Promise<ScenarioResult> {
           await app.fileManager.trashFile(existing);
         }
 
-        // `vault.create` will not make the folder for a nested companion, and the path-style scenarios
-        // need one: a target beside the source cannot tell the three path styles apart.
+        // `vault.create` will not make the folder for a nested companion, and the path-format scenarios
+        // need one: a target beside the source cannot tell the three path formats apart.
         const folderPath = path.split('/').slice(0, -1).join('/');
         if (folderPath && !app.vault.getFolderByPath(folderPath)) {
           await app.vault.createFolder(folderPath);
@@ -1007,8 +1007,8 @@ async function runScenario(params: RunScenarioParams): Promise<ScenarioResult> {
       content: params.content,
       dirtyPrefix: params.dirtyPrefix ?? '',
       explicitCommandMode: LinkConversionMode.OnExplicitCommand,
-      obsidianSettingsDefaultPathStyle: LinkPathStyleMode.ObsidianSettingsDefault,
-      obsidianSettingsDefaultStyle: LinkStyleMode.ObsidianSettingsDefault,
+      obsidianSettingsDefaultPathFormat: LinkPathStyleMode.ObsidianSettingsDefault,
+      obsidianSettingsDefaultSyntax: LinkStyleMode.ObsidianSettingsDefault,
       pluginId: PLUGIN_ID,
       selectionMarker: params.selectionMarker ?? '',
       settings: params.settings,

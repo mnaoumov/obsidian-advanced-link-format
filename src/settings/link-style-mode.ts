@@ -1,6 +1,6 @@
 /**
- * Which link style the plugin writes. Values mirror `LinkStyle` from `@mnaoumov/obsidian-lib`, so the mapping in
- * {@link PluginSettings.getLinkStyle} is a straight lookup and the value stored in `data.json` reads plainly.
+ * Which link syntax the plugin writes. Values mirror `LinkSyntax` from `@mnaoumov/obsidian-lib`, so the mapping in
+ * {@link PluginSettings.getLinkSyntax} is a straight lookup and the value stored in `data.json` reads plainly.
  *
  * `Wikilink` is deliberately not offered: `@mnaoumov/obsidian-lib` supports it, but a plugin that exists to write
  * Markdown links any editor reads (it was named `Better Markdown Links` until 6.10.0) producing wikilinks on purpose
@@ -18,7 +18,7 @@ export enum LinkStyleMode {
   ObsidianSettingsDefault = 'ObsidianSettingsDefault',
 
   /**
-   * Keep each link's existing wikilink-vs-markdown style.
+   * Keep each link's existing wikilink-vs-markdown syntax.
    */
   PreserveExisting = 'PreserveExisting'
 }

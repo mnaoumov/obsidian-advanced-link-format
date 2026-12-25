@@ -55,7 +55,7 @@ export interface GetReferenceTargetPathParams {
 
 /**
  * The `shouldSkipReference` predicate every link-rewriting pass hands `@mnaoumov/obsidian-lib`, so a link whose
- * target matches `excludeLinkTargetPaths` is left exactly as written: not converted, restyled, normalized,
+ * target matches `excludeLinkTargetPaths` is left exactly as written: not converted, reformatted, normalized,
  * demoted or resolved (issue #45).
  *
  * The converter's three passes, the embed demoter and the automatic-conversion probe all build it here, so

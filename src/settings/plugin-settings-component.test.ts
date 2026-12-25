@@ -208,7 +208,7 @@ describe('PluginSettingsComponent', () => {
       expect(component.settings.proposedShouldHandleRenames).toBe(false);
     });
 
-    it('should convert shouldPreserveExistingLinkStyle to the PreserveExisting link style mode when true', async () => {
+    it('should convert shouldPreserveExistingLinkStyle to the PreserveExisting link syntax mode when true', async () => {
       const component = createComponent({
         loadDataReturnValue: { shouldPreserveExistingLinkStyle: true }
       });
@@ -217,7 +217,7 @@ describe('PluginSettingsComponent', () => {
       expect(component.settings.linkStyleMode).toBe(LinkStyleMode.PreserveExisting);
     });
 
-    it('should convert shouldPreserveExistingLinkStyle to the ObsidianSettingsDefault link style mode when false', async () => {
+    it('should convert shouldPreserveExistingLinkStyle to the ObsidianSettingsDefault link syntax mode when false', async () => {
       const component = createComponent({
         loadDataReturnValue: { shouldPreserveExistingLinkStyle: false }
       });
@@ -228,7 +228,7 @@ describe('PluginSettingsComponent', () => {
 
     // The legacy key is deleted from `data.json` once converted, so every later load arrives without it. If
     // the converter read that absence as `false` it would reset a user who has since picked `Markdown`.
-    it('should leave an explicit link style mode alone once the legacy key is gone', async () => {
+    it('should leave an explicit link syntax mode alone once the legacy key is gone', async () => {
       const component = createComponent({
         loadDataReturnValue: { linkStyleMode: LinkStyleMode.Markdown }
       });

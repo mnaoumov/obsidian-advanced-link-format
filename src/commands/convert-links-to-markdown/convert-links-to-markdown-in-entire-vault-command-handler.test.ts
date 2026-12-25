@@ -42,7 +42,7 @@ describe('ConvertLinksToMarkdownInEntireVaultCommandHandler', () => {
     expect(handler).toBeInstanceOf(ConvertLinksToMarkdownInEntireVaultCommandHandler);
   });
 
-  it('should force the markdown style over the vault root folder on execute', async () => {
+  it('should force the markdown syntax over the vault root folder on execute', async () => {
     const root = app.vault.getRoot();
     handler.buildCommand().checkCallback?.(false);
 
@@ -50,13 +50,13 @@ describe('ConvertLinksToMarkdownInEntireVaultCommandHandler', () => {
       expect(previewConversionInFolder).toHaveBeenCalledExactlyOnceWith({
         commandName: 'Convert links to Markdown',
         folder: root,
-        shouldForceMarkdownLinkStyle: true,
+        shouldForceMarkdownLinkSyntax: true,
         shouldResolveUnresolvedLinks: true
       });
       expect(convertLinksInFolder).toHaveBeenCalledExactlyOnceWith({
         folder: root,
         notes: PLANNED_NOTES,
-        shouldForceMarkdownLinkStyle: true,
+        shouldForceMarkdownLinkSyntax: true,
         shouldResolveUnresolvedLinks: true
       });
       expect(runBulkOperation).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ summary: 'Convert links to Markdown in entire vault' }));

@@ -102,7 +102,7 @@ describe('ConvertLinksToMarkdownInFileCommandHandler', () => {
     expect(handler.buildCommand().checkCallback?.(true)).toBe(false);
   });
 
-  it('should force the markdown style when executed', async () => {
+  it('should force the markdown syntax when executed', async () => {
     const file = createFile('note.md');
     activeFile = file;
 
@@ -111,7 +111,7 @@ describe('ConvertLinksToMarkdownInFileCommandHandler', () => {
     await vi.waitFor(() => {
       expect(convertLinksInFile).toHaveBeenCalledExactlyOnceWith({
         file,
-        shouldForceMarkdownLinkStyle: true,
+        shouldForceMarkdownLinkSyntax: true,
         shouldPromptForExcludedFile: true,
         shouldResolveUnresolvedLinks: true
       });

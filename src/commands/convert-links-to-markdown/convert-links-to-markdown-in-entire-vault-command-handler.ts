@@ -12,7 +12,7 @@ interface ConvertLinksToMarkdownInEntireVaultCommandHandlerConstructorParams {
 }
 
 /**
- * Converts links in the entire vault, forcing the markdown style for this one run. The direct replacement for
+ * Converts links in the entire vault, forcing the markdown syntax for this one run. The direct replacement for
  * `Replace all wikilinks with markdown links` from `Consistent Attachments and Links`.
  */
 export class ConvertLinksToMarkdownInEntireVaultCommandHandler extends GlobalCommandHandler {
@@ -36,7 +36,7 @@ export class ConvertLinksToMarkdownInEntireVaultCommandHandler extends GlobalCom
     const notes = await this.linkConverter.previewConversionInFolder({
       commandName: 'Convert links to Markdown',
       folder: this.app.vault.getRoot(),
-      shouldForceMarkdownLinkStyle: true,
+      shouldForceMarkdownLinkSyntax: true,
       shouldResolveUnresolvedLinks: true
     });
     if (!notes) {
@@ -48,7 +48,7 @@ export class ConvertLinksToMarkdownInEntireVaultCommandHandler extends GlobalCom
         await this.linkConverter.convertLinksInFolder({
           folder: this.app.vault.getRoot(),
           notes,
-          shouldForceMarkdownLinkStyle: true,
+          shouldForceMarkdownLinkSyntax: true,
           shouldResolveUnresolvedLinks: true
         });
       },

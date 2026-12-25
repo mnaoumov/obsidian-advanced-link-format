@@ -92,20 +92,20 @@ describe('ConvertLinkPathsToRelativeInFolderCommandHandler', () => {
     expect(handler).toBeInstanceOf(ConvertLinkPathsToRelativeInFolderCommandHandler);
   });
 
-  it('should force the relative path style when executed', async () => {
+  it('should force the relative path format when executed', async () => {
     handler.buildCommand().checkCallback?.(false);
 
     await vi.waitFor(() => {
       expect(previewConversionInFolder).toHaveBeenCalledExactlyOnceWith({
         commandName: 'Convert link paths to relative',
         folder: activeFolder,
-        shouldForceRelativeLinkPathStyle: true,
+        shouldForceRelativeLinkPathFormat: true,
         shouldResolveUnresolvedLinks: true
       });
       expect(convertLinksInFolder).toHaveBeenCalledExactlyOnceWith({
         folder: activeFolder,
         notes: PLANNED_NOTES,
-        shouldForceRelativeLinkPathStyle: true,
+        shouldForceRelativeLinkPathFormat: true,
         shouldResolveUnresolvedLinks: true
       });
       expect(runBulkOperation).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ summary: 'Convert link paths to relative in some/folder' }));
@@ -126,7 +126,7 @@ describe('ConvertLinkPathsToRelativeInFolderCommandHandler', () => {
     expect(handler.buildCommand().checkCallback?.(true)).toBe(true);
   });
 
-  // See the sibling file handler's test: the style-agnostic `Convert links in folder` row already owns the
+  // See the sibling file handler's test: the syntax-agnostic `Convert links in folder` row already owns the
   // folder menu.
   it('should stay out of the folder menu', () => {
     const folder = TFolder.create__(castTo(app.vault), 'some/folder').asOriginalType2__();

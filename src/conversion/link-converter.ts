@@ -21,8 +21,8 @@ import {
   editReferencesInContent,
   extractReferenceFile,
   generateMarkdownLink,
-  LinkPathStyle,
-  LinkStyle,
+  LinkPathFormat,
+  LinkSyntax,
   updateFileUrlLinksInContent,
   updateFileUrlLinksInFile,
   updateReferencesInContent,
@@ -36,12 +36,12 @@ import { normalizeOptionalProperties } from '@mnaoumov/typescript-lib/object-uti
 import { Platform } from 'obsidian';
 
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
-import type { LinkPathStyleParams } from '../settings/plugin-settings.ts';
+import type { LinkPathFormatParams } from '../settings/plugin-settings.ts';
 import type { ResolveUnresolvedLinksInFileParams } from './unresolved-link-resolver.ts';
 
 import { toGitHubHeadingAnchorLink } from '../github-heading-anchors/github-heading-anchor-link.ts';
 import { previewBulkRun } from '../preview/bulk-run-preview.ts';
-import { getLinkStyleForReference } from './frontmatter-wikilink-style.ts';
+import { getLinkSyntaxForReference } from './frontmatter-wikilink-syntax.ts';
 import { getLinkTargetExclusionPredicate } from './link-target-exclusion.ts';
 import {
   resolveUnresolvedLinksInContent,
@@ -56,8 +56,8 @@ interface FileUrlLinksPassOptions {
 }
 
 interface GetConversionSubjectParams {
-  readonly shouldForceMarkdownLinkStyle: boolean;
-  readonly shouldForceRelativeLinkPathStyle: boolean;
+  readonly shouldForceMarkdownLinkSyntax: boolean;
+  readonly shouldForceRelativeLinkPathFormat: boolean;
 }
 
 interface GitHubHeadingAnchorsPassOptions {
@@ -70,14 +70,14 @@ interface GitHubHeadingAnchorsPassOptions {
 interface LinkConversionPasses {
   readonly fileUrlLinks: FileUrlLinksPassOptions | null;
   readonly gitHubHeadingAnchors: GitHubHeadingAnchorsPassOptions | null;
-  readonly linkPathStyleParams: LinkPathStyleParams;
-  readonly linkStyle: LinkStylePassOptions;
+  readonly linkPathFormatParams: LinkPathFormatParams;
+  readonly linkSyntax: LinkSyntaxPassOptions;
 }
 
 interface LinkConverterBuildPassesParams {
   readonly file: TFile;
-  readonly shouldForceMarkdownLinkStyle?: boolean;
-  readonly shouldForceRelativeLinkPathStyle?: boolean;
+  readonly shouldForceMarkdownLinkSyntax?: boolean;
+  readonly shouldForceRelativeLinkPathFormat?: boolean;
   readonly shouldSkipReference: ReferencePredicate;
 }
 
@@ -106,18 +106,18 @@ interface LinkConverterConvertLinksInContentParams {
   readonly plannedNotePaths: Map<string, string>;
 
   /**
-   * See {@link LinkConverterConvertLinksInFileParams.shouldForceMarkdownLinkStyle}.
+   * See {@link LinkConverterConvertLinksInFileParams.shouldForceMarkdownLinkSyntax}.
    *
    * @default `false`
    */
-  readonly shouldForceMarkdownLinkStyle?: boolean;
+  readonly shouldForceMarkdownLinkSyntax?: boolean;
 
   /**
-   * See {@link LinkConverterConvertLinksInFileParams.shouldForceRelativeLinkPathStyle}.
+   * See {@link LinkConverterConvertLinksInFileParams.shouldForceRelativeLinkPathFormat}.
    *
    * @default `false`
    */
-  readonly shouldForceRelativeLinkPathStyle?: boolean;
+  readonly shouldForceRelativeLinkPathFormat?: boolean;
 
   /**
    * See {@link LinkConverterConvertLinksInFileParams.shouldResolveUnresolvedLinks}.
@@ -148,24 +148,24 @@ interface LinkConverterConvertLinksInFileParams {
   readonly offsetRange?: OffsetRange;
 
   /**
-   * Whether to write markdown links regardless of the `Link style` setting.
+   * Whether to write markdown links regardless of the `Link syntax` setting.
    *
    * Set by the `Convert links to Markdown` commands, which exist so a vault that normally preserves its
-   * existing style can still force markdown for one run.
+   * existing syntax can still force markdown for one run.
    *
    * @default `false`
    */
-  readonly shouldForceMarkdownLinkStyle?: boolean;
+  readonly shouldForceMarkdownLinkSyntax?: boolean;
 
   /**
-   * Whether to write paths relative to the note regardless of the `Link path style` setting.
+   * Whether to write paths relative to the note regardless of the `Link path format` setting.
    *
    * Set by the `Convert link paths to relative` commands, which exist so a vault that normally follows
    * Obsidian's own `New link format` setting can still force relative paths for one run.
    *
    * @default `false`
    */
-  readonly shouldForceRelativeLinkPathStyle?: boolean;
+  readonly shouldForceRelativeLinkPathFormat?: boolean;
 
   readonly shouldPromptForExcludedFile?: boolean;
 
@@ -193,18 +193,18 @@ interface LinkConverterConvertLinksInFolderParams {
   readonly notes?: readonly TFile[];
 
   /**
-   * See {@link LinkConverterConvertLinksInFileParams.shouldForceMarkdownLinkStyle}.
+   * See {@link LinkConverterConvertLinksInFileParams.shouldForceMarkdownLinkSyntax}.
    *
    * @default `false`
    */
-  readonly shouldForceMarkdownLinkStyle?: boolean;
+  readonly shouldForceMarkdownLinkSyntax?: boolean;
 
   /**
-   * See {@link LinkConverterConvertLinksInFileParams.shouldForceRelativeLinkPathStyle}.
+   * See {@link LinkConverterConvertLinksInFileParams.shouldForceRelativeLinkPathFormat}.
    *
    * @default `false`
    */
-  readonly shouldForceRelativeLinkPathStyle?: boolean;
+  readonly shouldForceRelativeLinkPathFormat?: boolean;
 
   /**
    * See {@link LinkConverterConvertLinksInFileParams.shouldResolveUnresolvedLinks}.
@@ -221,10 +221,10 @@ interface LinkConverterPreviewConversionInFolderParams extends LinkConverterConv
   readonly commandName: string;
 }
 
-interface LinkStylePassOptions extends LinkPathStyleParams {
+interface LinkSyntaxPassOptions extends LinkPathFormatParams {
   readonly app: App;
-  readonly linkStyle: LinkStyle;
-  readonly linkStyleProvider: (reference: Reference) => LinkStyle | null;
+  readonly linkSyntax: LinkSyntax;
+  readonly linkSyntaxProvider: (reference: Reference) => LinkSyntax | null;
   readonly newSourcePathOrFile: TFile;
   readonly shouldSkipReference: ReferencePredicate;
   readonly shouldSkipReferencesInHeadings: true;
@@ -282,11 +282,11 @@ export class LinkConverter {
             alias: link.displayText ?? '',
             app: this.app,
             isNonExistingFileAllowed: true,
-            linkStyle: passes.linkStyle.linkStyleProvider(link) ?? undefined,
+            linkSyntax: passes.linkSyntax.linkSyntaxProvider(link) ?? undefined,
             originalLink: link.original,
             sourcePathOrFile: file,
             targetPathOrFile: notePath,
-            ...passes.linkPathStyleParams
+            ...passes.linkPathFormatParams
           })),
         plannedNotePaths: params.plannedNotePaths,
         shouldCreateMissingNotes: settings.shouldCreateMissingNotes,
@@ -297,7 +297,7 @@ export class LinkConverter {
 
     content = await updateReferencesInContent({
       abortSignal,
-      ...passes.linkStyle,
+      ...passes.linkSyntax,
       content
     });
 
@@ -378,7 +378,7 @@ export class LinkConverter {
 
     await updateReferencesInFile(normalizeOptionalProperties<UpdateReferencesInFileParams>({
       abortSignal,
-      ...passes.linkStyle,
+      ...passes.linkSyntax,
       ...fileOptions,
       offsetRange
     }));
@@ -410,11 +410,11 @@ export class LinkConverter {
 
   public async convertLinksInFolder(params: LinkConverterConvertLinksInFolderParams): Promise<void> {
     const abortSignal = abortSignalAny(this.abortSignalComponent.abortSignal, params.abortSignal);
-    const shouldForceMarkdownLinkStyle = params.shouldForceMarkdownLinkStyle ?? false;
-    const shouldForceRelativeLinkPathStyle = params.shouldForceRelativeLinkPathStyle ?? false;
+    const shouldForceMarkdownLinkSyntax = params.shouldForceMarkdownLinkSyntax ?? false;
+    const shouldForceRelativeLinkPathFormat = params.shouldForceRelativeLinkPathFormat ?? false;
     const what = getConversionSubject({
-      shouldForceMarkdownLinkStyle,
-      shouldForceRelativeLinkPathStyle
+      shouldForceMarkdownLinkSyntax,
+      shouldForceRelativeLinkPathFormat
     });
     await loop({
       abortSignal,
@@ -429,8 +429,8 @@ export class LinkConverter {
         await this.convertLinksInFile({
           abortSignal,
           file,
-          shouldForceMarkdownLinkStyle,
-          shouldForceRelativeLinkPathStyle,
+          shouldForceMarkdownLinkSyntax,
+          shouldForceRelativeLinkPathFormat,
           shouldResolveUnresolvedLinks: params.shouldResolveUnresolvedLinks ?? false
         });
       },
@@ -467,8 +467,8 @@ export class LinkConverter {
           content,
           file,
           plannedNotePaths,
-          shouldForceMarkdownLinkStyle: params.shouldForceMarkdownLinkStyle,
-          shouldForceRelativeLinkPathStyle: params.shouldForceRelativeLinkPathStyle,
+          shouldForceMarkdownLinkSyntax: params.shouldForceMarkdownLinkSyntax,
+          shouldForceRelativeLinkPathFormat: params.shouldForceRelativeLinkPathFormat,
           shouldResolveUnresolvedLinks: params.shouldResolveUnresolvedLinks
         }))
     });
@@ -484,9 +484,9 @@ export class LinkConverter {
   private buildPasses(params: LinkConverterBuildPassesParams): LinkConversionPasses {
     const settings = this.pluginSettingsComponent.settings;
     const { file, shouldSkipReference } = params;
-    const linkStyle = params.shouldForceMarkdownLinkStyle ? LinkStyle.Markdown : settings.getLinkStyle();
-    const linkPathStyleParams = settings.buildLinkPathStyleParams(
-      params.shouldForceRelativeLinkPathStyle ? LinkPathStyle.RelativePathToTheSource : settings.getLinkPathStyle()
+    const linkSyntax = params.shouldForceMarkdownLinkSyntax ? LinkSyntax.Markdown : settings.getLinkSyntax();
+    const linkPathFormatParams = settings.buildLinkPathFormatParams(
+      params.shouldForceRelativeLinkPathFormat ? LinkPathFormat.RelativePathToTheSource : settings.getLinkPathFormat()
     );
 
     return {
@@ -513,13 +513,13 @@ export class LinkConverter {
           shouldSkipReferencesInHeadings: true
         }
         : null,
-      linkPathStyleParams,
-      linkStyle: {
+      linkPathFormatParams,
+      linkSyntax: {
         app: this.app,
-        linkStyle,
-        linkStyleProvider: (reference): LinkStyle | null =>
-          getLinkStyleForReference({
-            linkStyle,
+        linkSyntax,
+        linkSyntaxProvider: (reference): LinkSyntax | null =>
+          getLinkSyntaxForReference({
+            linkSyntax,
             reference,
             shouldConvertFrontmatterWikilinksToMarkdown: settings.shouldConvertFrontmatterWikilinksToMarkdown
           }),
@@ -532,7 +532,7 @@ export class LinkConverter {
         // An existing link keeps its text. Without an explicit `''`, the `titleProperty` default this plugin registers
         // for GENERATED links would give every alias-less wikilink to a titled note a `|title` on conversion.
         titleProperty: '',
-        ...linkPathStyleParams
+        ...linkPathFormatParams
       }
     };
   }
@@ -552,11 +552,11 @@ export class LinkConverter {
  * @returns The noun, ready to be interpolated after `Converting `.
  */
 function getConversionSubject(params: GetConversionSubjectParams): string {
-  if (params.shouldForceMarkdownLinkStyle) {
+  if (params.shouldForceMarkdownLinkSyntax) {
     return 'links to Markdown';
   }
 
-  return params.shouldForceRelativeLinkPathStyle ? 'link paths to relative' : 'links';
+  return params.shouldForceRelativeLinkPathFormat ? 'link paths to relative' : 'links';
 }
 
 /**

@@ -92,20 +92,20 @@ describe('ConvertLinksToMarkdownInFolderCommandHandler', () => {
     expect(handler).toBeInstanceOf(ConvertLinksToMarkdownInFolderCommandHandler);
   });
 
-  it('should force the markdown style when executed', async () => {
+  it('should force the markdown syntax when executed', async () => {
     handler.buildCommand().checkCallback?.(false);
 
     await vi.waitFor(() => {
       expect(previewConversionInFolder).toHaveBeenCalledExactlyOnceWith({
         commandName: 'Convert links to Markdown',
         folder: activeFolder,
-        shouldForceMarkdownLinkStyle: true,
+        shouldForceMarkdownLinkSyntax: true,
         shouldResolveUnresolvedLinks: true
       });
       expect(convertLinksInFolder).toHaveBeenCalledExactlyOnceWith({
         folder: activeFolder,
         notes: PLANNED_NOTES,
-        shouldForceMarkdownLinkStyle: true,
+        shouldForceMarkdownLinkSyntax: true,
         shouldResolveUnresolvedLinks: true
       });
       expect(runBulkOperation).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ summary: 'Convert links to Markdown in some/folder' }));
@@ -126,7 +126,7 @@ describe('ConvertLinksToMarkdownInFolderCommandHandler', () => {
     expect(handler.buildCommand().checkCallback?.(true)).toBe(true);
   });
 
-  // See the sibling file handler's test: the style-agnostic `Convert links in folder` row already owns the
+  // See the sibling file handler's test: the syntax-agnostic `Convert links in folder` row already owns the
   // folder menu.
   it('should stay out of the folder menu', () => {
     const folder = TFolder.create__(castTo(app.vault), 'some/folder').asOriginalType2__();

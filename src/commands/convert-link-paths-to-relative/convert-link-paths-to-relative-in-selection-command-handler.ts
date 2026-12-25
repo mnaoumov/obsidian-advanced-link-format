@@ -8,7 +8,7 @@ interface ConvertLinkPathsToRelativeInSelectionCommandHandlerConstructorParams {
 }
 
 /**
- * Converts the links inside the editor selection, forcing the relative path style for this one run.
+ * Converts the links inside the editor selection, forcing the relative path format for this one run.
  *
  * Palette-only, deliberately: `Convert links in selection` already sits in the editor menu, and a second,
  * nearly identically named row beside it would cost more than it explains.
@@ -31,7 +31,7 @@ export class ConvertLinkPathsToRelativeInSelectionCommandHandler extends Selecti
     await this.linkConverter.convertLinksInFile({
       file: params.file,
       offsetRange: params.offsetRange,
-      shouldForceRelativeLinkPathStyle: true,
+      shouldForceRelativeLinkPathFormat: true,
       shouldPromptForExcludedFile: true,
       shouldResolveUnresolvedLinks: true
     });

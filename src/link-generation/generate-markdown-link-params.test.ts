@@ -1,8 +1,8 @@
 import type { App as AppOriginal } from 'obsidian';
 
 import {
-  LinkPathStyle as LibraryLinkPathStyle,
-  LinkStyle as LibraryLinkStyle
+  LinkPathFormat as LibraryLinkPathFormat,
+  LinkSyntax as LibraryLinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { App } from 'obsidian-test-mocks/obsidian';
@@ -43,25 +43,25 @@ describe('toGenerateMarkdownLinkParams', () => {
     });
   });
 
-  it.each(Object.values(LibraryLinkStyle))('should translate the link style %s to the library enum', (linkStyle) => {
+  it.each(Object.values(LibraryLinkSyntax))('should translate the link style %s to the library enum', (linkStyle) => {
     const params = toGenerateMarkdownLinkParams(app, {
       linkStyle: castTo<LinkStyle>(linkStyle),
       sourcePathOrFile: 'source.md',
       targetPathOrFile: 'target.md'
     });
 
-    expect(params.linkStyle).toBe(linkStyle);
-    expect(params.linkPathStyle).toBeUndefined();
+    expect(params.linkSyntax).toBe(linkStyle);
+    expect(params.linkPathFormat).toBeUndefined();
   });
 
-  it.each(Object.values(LibraryLinkPathStyle))('should translate the link path style %s to the library enum', (linkPathStyle) => {
+  it.each(Object.values(LibraryLinkPathFormat))('should translate the link path style %s to the library enum', (linkPathStyle) => {
     const params = toGenerateMarkdownLinkParams(app, {
       linkPathStyle: castTo<LinkPathStyle>(linkPathStyle),
       sourcePathOrFile: 'source.md',
       targetPathOrFile: 'target.md'
     });
 
-    expect(params.linkPathStyle).toBe(linkPathStyle);
-    expect(params.linkStyle).toBeUndefined();
+    expect(params.linkPathFormat).toBe(linkPathStyle);
+    expect(params.linkSyntax).toBeUndefined();
   });
 });

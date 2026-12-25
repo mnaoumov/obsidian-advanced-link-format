@@ -25,8 +25,8 @@ vi.mock('@mnaoumov/obsidian-lib/link', async (importOriginal) => ({
 // eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import {
   generateMarkdownLink,
-  LinkPathStyle,
-  LinkStyle
+  LinkPathFormat,
+  LinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
 
 // eslint-disable-next-line import-x/first -- vi.mock must precede imports.
@@ -268,7 +268,7 @@ describe('rewriteAutocompleteTransaction', () => {
       app,
       isEmbed: false,
       isNonExistingFileAllowed: true,
-      linkPathStyle: LinkPathStyle.AbsolutePathInVault,
+      linkPathFormat: LinkPathFormat.AbsolutePathInVault,
       sourcePathOrFile: 'folder/source.md',
       subpath: '',
       targetPathOrFile: 'folder/missing note.md'
@@ -297,7 +297,7 @@ describe('rewriteAutocompleteTransaction', () => {
 
       expect(result.changes?.[0]?.text).toBe('[[./target with space]]');
       expect(result.selection).toEqual({ from: at(LINK_START_CH + 23), to: at(LINK_START_CH + 23) });
-      expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledWith(expect.objectContaining({ linkStyle: LinkStyle.Wikilink }));
+      expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledWith(expect.objectContaining({ linkSyntax: LinkSyntax.Wikilink }));
     });
 
     it.each([
@@ -318,7 +318,7 @@ describe('rewriteAutocompleteTransaction', () => {
 
       expect(result.changes?.[0]?.text).toBe('"[target with space](<./target with space.md>)"');
       expect(result.selection).toEqual({ from: at(LINK_START_CH + 47), to: at(LINK_START_CH + 47) });
-      expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledWith(expect.not.objectContaining({ linkStyle: expect.anything() as unknown }));
+      expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledWith(expect.not.objectContaining({ linkSyntax: expect.anything() as unknown }));
     });
 
     it('should quote a markdown block link, keeping the cursor in its empty caption', () => {
@@ -378,14 +378,14 @@ describe('rewritePropertyValueLink', () => {
     app = createApp();
   });
 
-  it('should write the link as a wikilink in the configured path style', () => {
+  it('should write the link as a wikilink in the configured path format', () => {
     vi.mocked(generateMarkdownLink).mockReturnValue('[[./target with space]]');
 
     expect(rewriteValue('[[target with space]]')).toBe('[[./target with space]]');
     expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledExactlyOnceWith({
       app,
       isEmbed: false,
-      linkStyle: LinkStyle.Wikilink,
+      linkSyntax: LinkSyntax.Wikilink,
       sourcePathOrFile: 'folder/source.md',
       subpath: '',
       targetPathOrFile: app.vault.getFileByPath('folder/target with space.md')
@@ -396,7 +396,7 @@ describe('rewritePropertyValueLink', () => {
     vi.mocked(generateMarkdownLink).mockReturnValue('[target with space](<./target with space.md>)');
 
     expect(rewriteValue('[[target with space]]', true)).toBe('[target with space](<./target with space.md>)');
-    expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledWith(expect.not.objectContaining({ linkStyle: expect.anything() as unknown }));
+    expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledWith(expect.not.objectContaining({ linkSyntax: expect.anything() as unknown }));
   });
 
   it('should keep a caption the suggester inserted', () => {
@@ -539,7 +539,7 @@ describe('LinkSuggestionPatchComponent', () => {
     linkSuggest.selectSuggestion(null, null);
 
     expect(transaction).toHaveBeenCalledExactlyOnceWith(insertion('[[./target with space]]', LINK_START_CH + 23), AUTOCOMPLETE);
-    expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledWith(expect.objectContaining({ linkStyle: LinkStyle.Wikilink }));
+    expect(vi.mocked(generateMarkdownLink)).toHaveBeenCalledWith(expect.objectContaining({ linkSyntax: LinkSyntax.Wikilink }));
   });
 
   it('should leave the editor unpatched once the suggestion is chosen', () => {

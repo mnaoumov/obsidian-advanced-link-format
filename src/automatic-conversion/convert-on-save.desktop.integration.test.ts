@@ -51,7 +51,7 @@ interface TestableSettingsTab extends SettingTab {
 const PLUGIN_ID = 'better-markdown-links';
 const TARGET_PATH = 'convert-on-save target.md';
 
-// A percent-encoded link (no angle brackets) to a space-containing file; converting it to the configured angle-bracket style yields an observably different string.
+// A percent-encoded link (no angle brackets) to a space-containing file; converting it to the configured angle-bracket format yields an observably different string.
 const UNCONVERTED_CONTENT = '[link](/convert-on-save%20target.md)';
 const CONVERTED_MARKER = '[link](</convert-on-save target.md>)';
 const ENCODED_MARKER = '%20';

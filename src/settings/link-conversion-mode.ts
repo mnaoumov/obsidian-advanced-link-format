@@ -1,5 +1,5 @@
 /**
- * When links are automatically converted to the configured style. Each value is cumulative: every
+ * When links are automatically converted to the configured format. Each value is cumulative: every
  * higher level also triggers on the triggers of the levels below it.
  */
 export enum LinkConversionMode {

@@ -215,10 +215,10 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
       }),
       this.settingEx({
         desc: createFragment((f) => {
-          f.appendText('Which link style to write.');
+          f.appendText('Which link syntax to write.');
           f.createEl('br');
           appendCodeBlock(f, 'Preserve existing');
-          f.appendText(' - keep each link\'s existing wikilink-vs-markdown style when converting it.');
+          f.appendText(' - keep each link\'s existing wikilink-vs-markdown syntax when converting it.');
           f.createEl('br');
           appendCodeBlock(f, 'Obsidian settings default');
           f.appendText(' - follow the ');
@@ -260,7 +260,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           appendCodeBlock(f, 'Should treat property markdown links as links in Bases');
           f.appendText(' fixes that.');
           f.createEl('br');
-          f.appendText('Either way, a property wikilink\'s path style is still converted.');
+          f.appendText('Either way, a property wikilink\'s path format is still converted.');
         }),
         name: 'Should convert property wikilinks to markdown',
         render: (setting) => {
@@ -372,7 +372,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
       }),
       this.settingEx({
         desc: createFragment((f) => {
-          f.appendText('Which link path style to write.');
+          f.appendText('Which link path format to write.');
           f.createEl('br');
           appendCodeBlock(f, 'Obsidian settings default');
           f.appendText(' - follow the ');
@@ -550,7 +550,7 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
         desc: createFragment((f) => {
           f.appendText('Leave links whose target matches the following paths exactly as written');
           f.createEl('br');
-          f.appendText('They are not converted, restyled, normalized, demoted or resolved; every other link in the note still is');
+          f.appendText('They are not converted, reformatted, normalized, demoted or resolved; every other link in the note still is');
           f.createEl('br');
           f.appendText('For example, ');
           appendCodeBlock(f, '*.base');

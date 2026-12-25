@@ -83,7 +83,7 @@ describe('ConvertLinkPathsToRelativeInSelectionCommandHandler', () => {
         endOffset: TO_OFFSET,
         startOffset: FROM_OFFSET
       },
-      shouldForceRelativeLinkPathStyle: true,
+      shouldForceRelativeLinkPathFormat: true,
       shouldPromptForExcludedFile: true,
       shouldResolveUnresolvedLinks: true
     });

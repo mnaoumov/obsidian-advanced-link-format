@@ -30,7 +30,7 @@ import { Platform } from 'obsidian';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 
 import { previewBulkRun } from '../preview/bulk-run-preview.ts';
-import { getLinkStyleForReference } from './frontmatter-wikilink-style.ts';
+import { getLinkSyntaxForReference } from './frontmatter-wikilink-syntax.ts';
 import { getLinkTargetExclusionPredicate } from './link-target-exclusion.ts';
 
 interface EmbedDemoterConstructorParams {
@@ -101,15 +101,15 @@ interface EmbedDemotionPass {
 /**
  * Demotes embeds to plain links: `![[foo]]` becomes `[[foo]]`, `![alias](foo.md)` becomes `[alias](foo.md)`.
  *
- * This is a conversion of the link's *form*, not of its path style or its wikilink-vs-markdown syntax —
- * those belong to {@link LinkConverter}. The generated link keeps whatever style the embed already had,
- * because {@link generateMarkdownLink} infers the style from `originalLink`.
+ * This is a conversion of the link's *form*, not of its path format or its wikilink-vs-markdown syntax —
+ * those belong to {@link LinkConverter}. The generated link keeps whatever syntax the embed already had,
+ * because {@link generateMarkdownLink} infers the syntax from `originalLink`.
  *
- * The one exception is the force-Markdown link style, which `BetterMarkdownLinksComponent` registers as a
+ * The one exception is the force-Markdown link syntax, which `BetterMarkdownLinksComponent` registers as a
  * default param for every generated link and which beats that inference: in that mode a wiki embed demotes
  * to a markdown link. That is the mode's point — a vault that has asked for markdown links everywhere.
  * Everywhere but the frontmatter: a wiki embed there stays a wikilink, per
- * {@link getLinkStyleForReference}.
+ * {@link getLinkSyntaxForReference}.
  */
 export class EmbedDemoter {
   private readonly abortSignalComponent: AbortSignalComponent;
@@ -262,9 +262,9 @@ export class EmbedDemoter {
           alias: link.displayText ?? '',
           app: this.app,
           isEmbed: false,
-          // `null` for every body reference, which leaves the style to the inference described above.
-          linkStyle: getLinkStyleForReference({
-            linkStyle: null,
+          // `null` for every body reference, which leaves the syntax to the inference described above.
+          linkSyntax: getLinkSyntaxForReference({
+            linkSyntax: null,
             reference: link,
             shouldConvertFrontmatterWikilinksToMarkdown: settings.shouldConvertFrontmatterWikilinksToMarkdown
           }) ?? undefined,

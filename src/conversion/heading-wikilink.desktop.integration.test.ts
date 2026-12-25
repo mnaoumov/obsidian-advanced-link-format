@@ -113,7 +113,7 @@ async function runScenario(): Promise<ScenarioResult> {
       await (settingTab as TestableSettingsTab).pluginSettingsComponent.editAndSave((settings) => {
         settings.linkConversionMode = mode;
         // Pinned, because the converted body link is asserted as markdown and an earlier suite may have left the
-        // link style on preserving the wikilink.
+        // link syntax on preserving the wikilink.
         settings.linkStyleMode = linkStyleMode;
         settings.shouldUseAngleBrackets = true;
         // Pinned, because the converted body link is asserted with its dot and an earlier suite may have

@@ -1,6 +1,6 @@
 import {
-  LinkPathStyle,
-  LinkStyle
+  LinkPathFormat,
+  LinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
 import { PathSettings } from '@mnaoumov/obsidian-lib/path-settings';
 
@@ -10,32 +10,32 @@ import { LinkStyleMode } from './link-style-mode.ts';
 
 // The two enums mirror each other value for value, so the mapping is a lookup rather than a conversion.
 // Written out rather than cast, so adding a mode without deciding what it writes fails to compile.
-const LINK_PATH_STYLE_BY_MODE: Record<LinkPathStyleMode, LinkPathStyle> = {
-  [LinkPathStyleMode.AbsolutePathInVault]: LinkPathStyle.AbsolutePathInVault,
-  [LinkPathStyleMode.ObsidianSettingsDefault]: LinkPathStyle.ObsidianSettingsDefault,
-  [LinkPathStyleMode.RelativePathToTheSource]: LinkPathStyle.RelativePathToTheSource,
-  [LinkPathStyleMode.ShortestPathWhenPossible]: LinkPathStyle.ShortestPathWhenPossible
+const LINK_PATH_STYLE_BY_MODE: Record<LinkPathStyleMode, LinkPathFormat> = {
+  [LinkPathStyleMode.AbsolutePathInVault]: LinkPathFormat.AbsolutePathInVault,
+  [LinkPathStyleMode.ObsidianSettingsDefault]: LinkPathFormat.ObsidianSettingsDefault,
+  [LinkPathStyleMode.RelativePathToTheSource]: LinkPathFormat.RelativePathToTheSource,
+  [LinkPathStyleMode.ShortestPathWhenPossible]: LinkPathFormat.ShortestPathWhenPossible
 };
 
 /**
  * The path-related params to hand `@mnaoumov/obsidian-lib` for one link, built by
- * {@link PluginSettings.buildLinkPathStyleParams}.
+ * {@link PluginSettings.buildLinkPathFormatParams}.
  */
-export interface LinkPathStyleParams {
+export interface LinkPathFormatParams {
   /**
-   * The path style to write.
+   * The path format to write.
    */
-  readonly linkPathStyle: LinkPathStyle;
+  readonly linkPathFormat: LinkPathFormat;
 
   /**
-   * Absent unless the plugin is naming the path style itself. See
-   * {@link PluginSettings.buildLinkPathStyleParams}.
+   * Absent unless the plugin is naming the path format itself. See
+   * {@link PluginSettings.buildLinkPathFormatParams}.
    */
   readonly shouldUseLeadingDotForRelativePaths?: boolean;
 
   /**
-   * Absent unless the plugin is naming the path style itself. See
-   * {@link PluginSettings.buildLinkPathStyleParams}.
+   * Absent unless the plugin is naming the path format itself. See
+   * {@link PluginSettings.buildLinkPathFormatParams}.
    */
   readonly shouldUseLeadingSlashForAbsolutePaths?: boolean;
 }
@@ -114,82 +114,82 @@ export class PluginSettings {
   }
 
   /**
-   * The path-related params to state for one link whose final path style is `linkPathStyle`.
+   * The path-related params to state for one link whose final path format is `linkPathFormat`.
    *
-   * Under {@link LinkPathStyleMode.ObsidianSettingsDefault} only the style itself is stated, leaving
+   * Under {@link LinkPathStyleMode.ObsidianSettingsDefault} only the format itself is stated, leaving
    * `@mnaoumov/obsidian-lib` to infer the leading dot and slash from the link being replaced
    * (`hasLeadingDot` / `hasLeadingSlash` over `originalLink`) exactly as it does today.
    *
    * Under any other mode both decorations are stated out loud, because the original link's own dot and
-   * slash are evidence about a path style it no longer has: forcing a relative path onto an absolute link
+   * slash are evidence about a path format it no longer has: forcing a relative path onto an absolute link
    * that resolves to a sibling note would otherwise write `[[note.md]]` rather than `[[./note.md]]` —
    * losing the leading dot precisely where it was asked for.
    *
-   * @param linkPathStyle - The final path style, from {@link getLinkPathStyle} or forced for one run.
+   * @param linkPathFormat - The final path format, from {@link getLinkPathFormat} or forced for one run.
    * @returns The params to spread into the `@mnaoumov/obsidian-lib` call.
    */
-  public buildLinkPathStyleParams(linkPathStyle: LinkPathStyle): LinkPathStyleParams {
-    return linkPathStyle === LinkPathStyle.ObsidianSettingsDefault
-      ? { linkPathStyle }
+  public buildLinkPathFormatParams(linkPathFormat: LinkPathFormat): LinkPathFormatParams {
+    return linkPathFormat === LinkPathFormat.ObsidianSettingsDefault
+      ? { linkPathFormat }
       : {
-        linkPathStyle,
+        linkPathFormat,
         shouldUseLeadingDotForRelativePaths: this.shouldUseLeadingDotForRelativePaths,
         shouldUseLeadingSlashForAbsolutePaths: this.shouldUseLeadingSlashForAbsolutePaths
       };
   }
 
   /**
-   * The path style to force on a link this plugin GENERATES. `null` in the
+   * The path format to force on a link this plugin GENERATES. `null` in the
    * {@link LinkPathStyleMode.ObsidianSettingsDefault} mode, which is the same answer
    * `@mnaoumov/obsidian-lib` reaches for an absent value.
    *
    * The reason to return nothing rather than to say `ObsidianSettingsDefault` out loud is NOT the
-   * `originalLink` inference {@link getGeneratedLinkStyle} protects — there is none for the path style.
+   * `originalLink` inference {@link getGeneratedLinkSyntax} protects — there is none for the path format.
    * It is the merge: these params are merged with `Object.assign`, so a key left in place would clobber a
-   * path style another plugin's default-params function had set, instead of standing aside for it.
+   * path format another plugin's default-params function had set, instead of standing aside for it.
    *
-   * @returns The style to force, or `null` to leave the default alone.
+   * @returns The format to force, or `null` to leave the default alone.
    */
-  public getGeneratedLinkPathStyle(): LinkPathStyle | null {
-    return this.linkPathStyleMode === LinkPathStyleMode.ObsidianSettingsDefault ? null : this.getLinkPathStyle();
+  public getGeneratedLinkPathFormat(): LinkPathFormat | null {
+    return this.linkPathStyleMode === LinkPathStyleMode.ObsidianSettingsDefault ? null : this.getLinkPathFormat();
   }
 
   /**
-   * The style to force on a link this plugin GENERATES — a brand new one, or the plain link an embed is
+   * The syntax to force on a link this plugin GENERATES — a brand new one, or the plain link an embed is
    * demoted to. `null` leaves `@mnaoumov/obsidian-lib`' own inference in place, which resolves an absent
-   * style to `PreserveExisting`: for a link with no original that means Obsidian's `Use [[Wikilinks]]`
-   * setting, and for a rewritten one it means the style the link already had.
+   * syntax to `PreserveExisting`: for a link with no original that means Obsidian's `Use [[Wikilinks]]`
+   * setting, and for a rewritten one it means the syntax the link already had.
    *
    * Only {@link LinkStyleMode.Markdown} has anything to say here. The other two modes ARE that inference, so
-   * returning a style for them would be worse than returning nothing: it would beat the `originalLink`
-   * inference `EmbedDemoter` relies on to keep an embed's existing style.
+   * returning a syntax for them would be worse than returning nothing: it would beat the `originalLink`
+   * inference `EmbedDemoter` relies on to keep an embed's existing syntax.
    *
-   * @returns The style to force, or `null` to leave the inference alone.
+   * @returns The syntax to force, or `null` to leave the inference alone.
    */
-  public getGeneratedLinkStyle(): LinkStyle | null {
-    return this.linkStyleMode === LinkStyleMode.Markdown ? LinkStyle.Markdown : null;
+  public getGeneratedLinkSyntax(): LinkSyntax | null {
+    return this.linkStyleMode === LinkStyleMode.Markdown ? LinkSyntax.Markdown : null;
   }
 
   /**
-   * The path style to write when an EXISTING link is converted.
+   * The path format to write when an EXISTING link is converted.
    *
-   * @returns The style.
+   * @returns The format.
    */
-  public getLinkPathStyle(): LinkPathStyle {
+  public getLinkPathFormat(): LinkPathFormat {
     return LINK_PATH_STYLE_BY_MODE[this.linkPathStyleMode];
   }
 
   /**
-   * The style to write when an EXISTING link is converted.
+   * The syntax to write when an EXISTING link is converted.
    *
-   * @returns The style.
+   * @returns The syntax.
    */
-  public getLinkStyle(): LinkStyle {
+  public getLinkSyntax(): LinkSyntax {
     if (this.linkStyleMode === LinkStyleMode.Markdown) {
-      return LinkStyle.Markdown;
+      return LinkSyntax.Markdown;
     }
 
-    return this.linkStyleMode === LinkStyleMode.PreserveExisting ? LinkStyle.PreserveExisting : LinkStyle.ObsidianSettingsDefault;
+    return this.linkStyleMode === LinkStyleMode.PreserveExisting ? LinkSyntax.PreserveExisting : LinkSyntax.ObsidianSettingsDefault;
   }
 
   /**
