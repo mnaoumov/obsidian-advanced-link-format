@@ -5,16 +5,16 @@ import {
 import { PathSettings } from '@mnaoumov/obsidian-lib/path-settings';
 
 import { LinkConversionMode } from './link-conversion-mode.ts';
-import { LinkPathStyleMode } from './link-path-style-mode.ts';
-import { LinkStyleMode } from './link-style-mode.ts';
+import { LinkPathFormatMode } from './link-path-format-mode.ts';
+import { LinkSyntaxMode } from './link-syntax-mode.ts';
 
 // The two enums mirror each other value for value, so the mapping is a lookup rather than a conversion.
 // Written out rather than cast, so adding a mode without deciding what it writes fails to compile.
-const LINK_PATH_STYLE_BY_MODE: Record<LinkPathStyleMode, LinkPathFormat> = {
-  [LinkPathStyleMode.AbsolutePathInVault]: LinkPathFormat.AbsolutePathInVault,
-  [LinkPathStyleMode.ObsidianSettingsDefault]: LinkPathFormat.ObsidianSettingsDefault,
-  [LinkPathStyleMode.RelativePathToTheSource]: LinkPathFormat.RelativePathToTheSource,
-  [LinkPathStyleMode.ShortestPathWhenPossible]: LinkPathFormat.ShortestPathWhenPossible
+const LINK_PATH_FORMAT_BY_MODE: Record<LinkPathFormatMode, LinkPathFormat> = {
+  [LinkPathFormatMode.AbsolutePathInVault]: LinkPathFormat.AbsolutePathInVault,
+  [LinkPathFormatMode.ObsidianSettingsDefault]: LinkPathFormat.ObsidianSettingsDefault,
+  [LinkPathFormatMode.RelativePathToTheSource]: LinkPathFormat.RelativePathToTheSource,
+  [LinkPathFormatMode.ShortestPathWhenPossible]: LinkPathFormat.ShortestPathWhenPossible
 };
 
 /**
@@ -43,8 +43,8 @@ export interface LinkPathFormatParams {
 export class PluginSettings {
   public isAdvancedRenameAndDeleteHandlerSuggestionDeclined = false;
   public linkConversionMode: LinkConversionMode = LinkConversionMode.OnSaveCommand;
-  public linkPathStyleMode: LinkPathStyleMode = LinkPathStyleMode.ObsidianSettingsDefault;
-  public linkStyleMode: LinkStyleMode = LinkStyleMode.ObsidianSettingsDefault;
+  public linkPathFormatMode: LinkPathFormatMode = LinkPathFormatMode.ObsidianSettingsDefault;
+  public linkSyntaxMode: LinkSyntaxMode = LinkSyntaxMode.ObsidianSettingsDefault;
 
   // The legacy `shouldAutomaticallyUpdateLinksOnRenameOrMove` value, waiting to be offered to Advanced Rename
   // and Delete Handler. Non-`null` means an offer is still pending; `null` means there is nothing to offer,
@@ -116,7 +116,7 @@ export class PluginSettings {
   /**
    * The path-related params to state for one link whose final path format is `linkPathFormat`.
    *
-   * Under {@link LinkPathStyleMode.ObsidianSettingsDefault} only the format itself is stated, leaving
+   * Under {@link LinkPathFormatMode.ObsidianSettingsDefault} only the format itself is stated, leaving
    * `@mnaoumov/obsidian-lib` to infer the leading dot and slash from the link being replaced
    * (`hasLeadingDot` / `hasLeadingSlash` over `originalLink`) exactly as it does today.
    *
@@ -140,7 +140,7 @@ export class PluginSettings {
 
   /**
    * The path format to force on a link this plugin GENERATES. `null` in the
-   * {@link LinkPathStyleMode.ObsidianSettingsDefault} mode, which is the same answer
+   * {@link LinkPathFormatMode.ObsidianSettingsDefault} mode, which is the same answer
    * `@mnaoumov/obsidian-lib` reaches for an absent value.
    *
    * The reason to return nothing rather than to say `ObsidianSettingsDefault` out loud is NOT the
@@ -151,7 +151,7 @@ export class PluginSettings {
    * @returns The format to force, or `null` to leave the default alone.
    */
   public getGeneratedLinkPathFormat(): LinkPathFormat | null {
-    return this.linkPathStyleMode === LinkPathStyleMode.ObsidianSettingsDefault ? null : this.getLinkPathFormat();
+    return this.linkPathFormatMode === LinkPathFormatMode.ObsidianSettingsDefault ? null : this.getLinkPathFormat();
   }
 
   /**
@@ -160,14 +160,14 @@ export class PluginSettings {
    * syntax to `PreserveExisting`: for a link with no original that means Obsidian's `Use [[Wikilinks]]`
    * setting, and for a rewritten one it means the syntax the link already had.
    *
-   * Only {@link LinkStyleMode.Markdown} has anything to say here. The other two modes ARE that inference, so
+   * Only {@link LinkSyntaxMode.Markdown} has anything to say here. The other two modes ARE that inference, so
    * returning a syntax for them would be worse than returning nothing: it would beat the `originalLink`
    * inference `EmbedDemoter` relies on to keep an embed's existing syntax.
    *
    * @returns The syntax to force, or `null` to leave the inference alone.
    */
   public getGeneratedLinkSyntax(): LinkSyntax | null {
-    return this.linkStyleMode === LinkStyleMode.Markdown ? LinkSyntax.Markdown : null;
+    return this.linkSyntaxMode === LinkSyntaxMode.Markdown ? LinkSyntax.Markdown : null;
   }
 
   /**
@@ -176,7 +176,7 @@ export class PluginSettings {
    * @returns The format.
    */
   public getLinkPathFormat(): LinkPathFormat {
-    return LINK_PATH_STYLE_BY_MODE[this.linkPathStyleMode];
+    return LINK_PATH_FORMAT_BY_MODE[this.linkPathFormatMode];
   }
 
   /**
@@ -185,11 +185,11 @@ export class PluginSettings {
    * @returns The syntax.
    */
   public getLinkSyntax(): LinkSyntax {
-    if (this.linkStyleMode === LinkStyleMode.Markdown) {
+    if (this.linkSyntaxMode === LinkSyntaxMode.Markdown) {
       return LinkSyntax.Markdown;
     }
 
-    return this.linkStyleMode === LinkStyleMode.PreserveExisting ? LinkSyntax.PreserveExisting : LinkSyntax.ObsidianSettingsDefault;
+    return this.linkSyntaxMode === LinkSyntaxMode.PreserveExisting ? LinkSyntax.PreserveExisting : LinkSyntax.ObsidianSettingsDefault;
   }
 
   /**

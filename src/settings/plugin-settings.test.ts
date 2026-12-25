@@ -6,8 +6,8 @@ import {
 } from 'vitest';
 
 import { LinkConversionMode } from './link-conversion-mode.ts';
-import { LinkPathStyleMode } from './link-path-style-mode.ts';
-import { LinkStyleMode } from './link-style-mode.ts';
+import { LinkPathFormatMode } from './link-path-format-mode.ts';
+import { LinkSyntaxMode } from './link-syntax-mode.ts';
 import { PluginSettings } from './plugin-settings.ts';
 
 describe('PluginSettings', () => {
@@ -17,8 +17,8 @@ describe('PluginSettings', () => {
 
       expect(settings.isAdvancedRenameAndDeleteHandlerSuggestionDeclined).toBe(false);
       expect(settings.linkConversionMode).toBe(LinkConversionMode.OnSaveCommand);
-      expect(settings.linkPathStyleMode).toBe(LinkPathStyleMode.ObsidianSettingsDefault);
-      expect(settings.linkStyleMode).toBe(LinkStyleMode.ObsidianSettingsDefault);
+      expect(settings.linkPathFormatMode).toBe(LinkPathFormatMode.ObsidianSettingsDefault);
+      expect(settings.linkSyntaxMode).toBe(LinkSyntaxMode.ObsidianSettingsDefault);
       expect(settings.shouldAllowEmptyEmbedAlias).toBe(true);
       expect(settings.shouldConvertFrontmatterWikilinksToMarkdown).toBe(false);
       expect(settings.shouldIncludeAttachmentExtensionToEmbedAlias).toBe(false);
@@ -150,11 +150,11 @@ describe('PluginSettings', () => {
     it('should force the format in every mode but the Obsidian default', () => {
       const settings = new PluginSettings();
 
-      settings.linkPathStyleMode = LinkPathStyleMode.RelativePathToTheSource;
+      settings.linkPathFormatMode = LinkPathFormatMode.RelativePathToTheSource;
       expect(settings.getGeneratedLinkPathFormat()).toBe('RelativePathToTheSource');
-      settings.linkPathStyleMode = LinkPathStyleMode.ShortestPathWhenPossible;
+      settings.linkPathFormatMode = LinkPathFormatMode.ShortestPathWhenPossible;
       expect(settings.getGeneratedLinkPathFormat()).toBe('ShortestPathWhenPossible');
-      settings.linkPathStyleMode = LinkPathStyleMode.AbsolutePathInVault;
+      settings.linkPathFormatMode = LinkPathFormatMode.AbsolutePathInVault;
       expect(settings.getGeneratedLinkPathFormat()).toBe('AbsolutePathInVault');
     });
 
@@ -164,7 +164,7 @@ describe('PluginSettings', () => {
     it('should say nothing under the Obsidian default, so the merge stands aside', () => {
       const settings = new PluginSettings();
 
-      settings.linkPathStyleMode = LinkPathStyleMode.ObsidianSettingsDefault;
+      settings.linkPathFormatMode = LinkPathFormatMode.ObsidianSettingsDefault;
       expect(settings.getGeneratedLinkPathFormat()).toBeNull();
     });
   });
@@ -173,7 +173,7 @@ describe('PluginSettings', () => {
     it('should force Markdown only in the Markdown mode', () => {
       const settings = new PluginSettings();
 
-      settings.linkStyleMode = LinkStyleMode.Markdown;
+      settings.linkSyntaxMode = LinkSyntaxMode.Markdown;
       expect(settings.getGeneratedLinkSyntax()).toBe('Markdown');
     });
 
@@ -182,9 +182,9 @@ describe('PluginSettings', () => {
     it('should say nothing in the other modes, leaving the inference alone', () => {
       const settings = new PluginSettings();
 
-      settings.linkStyleMode = LinkStyleMode.PreserveExisting;
+      settings.linkSyntaxMode = LinkSyntaxMode.PreserveExisting;
       expect(settings.getGeneratedLinkSyntax()).toBeNull();
-      settings.linkStyleMode = LinkStyleMode.ObsidianSettingsDefault;
+      settings.linkSyntaxMode = LinkSyntaxMode.ObsidianSettingsDefault;
       expect(settings.getGeneratedLinkSyntax()).toBeNull();
     });
   });
@@ -193,13 +193,13 @@ describe('PluginSettings', () => {
     it('should map each mode to its link path format', () => {
       const settings = new PluginSettings();
 
-      settings.linkPathStyleMode = LinkPathStyleMode.AbsolutePathInVault;
+      settings.linkPathFormatMode = LinkPathFormatMode.AbsolutePathInVault;
       expect(settings.getLinkPathFormat()).toBe('AbsolutePathInVault');
-      settings.linkPathStyleMode = LinkPathStyleMode.ObsidianSettingsDefault;
+      settings.linkPathFormatMode = LinkPathFormatMode.ObsidianSettingsDefault;
       expect(settings.getLinkPathFormat()).toBe('ObsidianSettingsDefault');
-      settings.linkPathStyleMode = LinkPathStyleMode.RelativePathToTheSource;
+      settings.linkPathFormatMode = LinkPathFormatMode.RelativePathToTheSource;
       expect(settings.getLinkPathFormat()).toBe('RelativePathToTheSource');
-      settings.linkPathStyleMode = LinkPathStyleMode.ShortestPathWhenPossible;
+      settings.linkPathFormatMode = LinkPathFormatMode.ShortestPathWhenPossible;
       expect(settings.getLinkPathFormat()).toBe('ShortestPathWhenPossible');
     });
   });
@@ -208,11 +208,11 @@ describe('PluginSettings', () => {
     it('should map each mode to its link syntax', () => {
       const settings = new PluginSettings();
 
-      settings.linkStyleMode = LinkStyleMode.Markdown;
+      settings.linkSyntaxMode = LinkSyntaxMode.Markdown;
       expect(settings.getLinkSyntax()).toBe('Markdown');
-      settings.linkStyleMode = LinkStyleMode.PreserveExisting;
+      settings.linkSyntaxMode = LinkSyntaxMode.PreserveExisting;
       expect(settings.getLinkSyntax()).toBe('PreserveExisting');
-      settings.linkStyleMode = LinkStyleMode.ObsidianSettingsDefault;
+      settings.linkSyntaxMode = LinkSyntaxMode.ObsidianSettingsDefault;
       expect(settings.getLinkSyntax()).toBe('ObsidianSettingsDefault');
     });
   });

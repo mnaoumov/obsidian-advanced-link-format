@@ -6,7 +6,7 @@
  * Markdown links any editor reads (it was named `Better Markdown Links` until 6.10.0) producing wikilinks on purpose
  * is not a mode worth shipping.
  */
-export enum LinkStyleMode {
+export enum LinkSyntaxMode {
   /**
    * Always write markdown links, whatever Obsidian's `Use [[Wikilinks]]` setting says.
    */

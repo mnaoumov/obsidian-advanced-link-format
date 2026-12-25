@@ -7,7 +7,7 @@ Obsidian can [resolve a relative path as if it were absolute](https://forum.obsi
 
 Together these make every generated link unambiguous about whether it is relative to the current note or to the vault root.
 
-They decide how a relative path is *written*. Whether one is written at all is Obsidian's own **New link format** setting - unless you override it with **Link path style**, described in [Forcing a link path style](<./03 Convert links.md#forcing-a-link-path-style>).
+They decide how a relative path is *written*. Whether one is written at all is Obsidian's own **New link format** setting - unless you override it with **Link path format**, described in [Forcing a link path format](<./03 Convert links.md#forcing-a-link-path-format>).
 
 ## Try it
 
@@ -19,41 +19,41 @@ These links are written exactly as the plugin generates them - relative, dot-pre
 
 Run a convert command from [03 Convert links](<./03 Convert links.md>) over an older note to see existing links rewritten into this form.
 
-To see the plugin write such links itself, each button below forces a **Link path style** and the two leading-character settings, sets **Link style** to **Markdown** (this vault otherwise follows Obsidian's **Use `[[Wikilinks]]`**, which is on by default), and writes a note holding a fresh link to each target above, generated exactly the way Obsidian generates the link you type:
+To see the plugin write such links itself, each button below forces a **Link path format** and the two leading-character settings, sets **Link syntax** to **Markdown** (this vault otherwise follows Obsidian's **Use `[[Wikilinks]]`**, which is on by default), and writes a note holding a fresh link to each target above, generated exactly the way Obsidian generates the link you type:
 
 ```code-button
 ---
 caption: Write relative links with a leading dot
 ---
-await require('/demoSetup.ts').writeLinksWithPathStyle(app, { linkPathStyleMode: 'RelativePathToTheSource', shouldUseLeadingDotForRelativePaths: true });
+await require('/demoSetup.ts').writeLinksWithPathFormat(app, { linkPathFormatMode: 'RelativePathToTheSource', shouldUseLeadingDotForRelativePaths: true });
 ```
 
 ```code-button
 ---
 caption: Write relative links without the leading dot
 ---
-await require('/demoSetup.ts').writeLinksWithPathStyle(app, { linkPathStyleMode: 'RelativePathToTheSource', shouldUseLeadingDotForRelativePaths: false });
+await require('/demoSetup.ts').writeLinksWithPathFormat(app, { linkPathFormatMode: 'RelativePathToTheSource', shouldUseLeadingDotForRelativePaths: false });
 ```
 
 ```code-button
 ---
 caption: Write vault-absolute links with a leading slash
 ---
-await require('/demoSetup.ts').writeLinksWithPathStyle(app, { linkPathStyleMode: 'AbsolutePathInVault', shouldUseLeadingSlashForAbsolutePaths: true });
+await require('/demoSetup.ts').writeLinksWithPathFormat(app, { linkPathFormatMode: 'AbsolutePathInVault', shouldUseLeadingSlashForAbsolutePaths: true });
 ```
 
 Without the leading dot, `Targets/Simple note.md` could mean a folder beside this note or one at the vault root - the ambiguity the dot removes.
 
-Manual equivalent: set **Link style** to **Markdown**, pick the **Link path style**, and toggle **Should use leading dot for relative paths** or **Should use leading slash for absolute paths** in **Settings -> Community plugins -> `Advanced Link Format`**, then type a link with `[[` in any note.
+Manual equivalent: set **Link syntax** to **Markdown**, pick the **Link path format**, and toggle **Should use leading dot for relative paths** or **Should use leading slash for absolute paths** in **Settings -> Community plugins -> `Advanced Link Format`**, then type a link with `[[` in any note.
 
 ```code-button
 ---
 caption: Back to the defaults
 ---
-await require('/demoSetup.ts').changeSettings(app, { linkPathStyleMode: 'ObsidianSettingsDefault', linkStyleMode: 'ObsidianSettingsDefault', shouldUseLeadingDotForRelativePaths: true, shouldUseLeadingSlashForAbsolutePaths: true });
+await require('/demoSetup.ts').changeSettings(app, { linkPathFormatMode: 'ObsidianSettingsDefault', linkSyntaxMode: 'ObsidianSettingsDefault', shouldUseLeadingDotForRelativePaths: true, shouldUseLeadingSlashForAbsolutePaths: true });
 ```
 
-Manual equivalent: set **Link style** and **Link path style** back to **Obsidian settings default**, and turn both leading-character settings back on.
+Manual equivalent: set **Link syntax** and **Link path format** back to **Obsidian settings default**, and turn both leading-character settings back on.
 
 ## Strict resolution
 

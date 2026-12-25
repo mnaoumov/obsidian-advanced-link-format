@@ -27,7 +27,7 @@ import {
 
 import type { PluginSettings } from '../settings/plugin-settings.ts';
 
-import { LinkStyleMode } from '../settings/link-style-mode.ts';
+import { LinkSyntaxMode } from '../settings/link-syntax-mode.ts';
 
 /**
  * What {@link runPropertiesPanelScenario} reads back once the chosen link is committed.
@@ -58,7 +58,7 @@ interface RunAutocompleteScenarioParams {
   /**
    * The plugin's link syntax mode.
    */
-  readonly linkStyleMode: LinkStyleMode;
+  readonly linkSyntaxMode: LinkSyntaxMode;
 
   /**
    * The text typed after `[[`, before `Enter` accepts the first suggestion.
@@ -194,7 +194,7 @@ describe('[[ autocomplete link syntax (Desktop)', () => {
 
   it('should insert a note link with angle brackets and a leading dot, with the cursor after it', async () => {
     const content = await runAutocompleteScenario({
-      linkStyleMode: LinkStyleMode.ObsidianSettingsDefault,
+      linkSyntaxMode: LinkSyntaxMode.ObsidianSettingsDefault,
       query: 'target with',
       sourcePath: 'autocomplete/note.md',
       useMarkdownLinks: true
@@ -208,7 +208,7 @@ describe('[[ autocomplete link syntax (Desktop)', () => {
     // computed for a prefix of it.
     const content = await runAutocompleteScenario({
       expectedFirstSuggestionType: 'heading',
-      linkStyleMode: LinkStyleMode.ObsidianSettingsDefault,
+      linkSyntaxMode: LinkSyntaxMode.ObsidianSettingsDefault,
       query: 'target with space#Section',
       sourcePath: 'autocomplete/heading.md',
       useMarkdownLinks: true
@@ -219,7 +219,7 @@ describe('[[ autocomplete link syntax (Desktop)', () => {
 
   it('should insert a markdown link when the plugin forces markdown links over Obsidian wikilinks', async () => {
     const content = await runAutocompleteScenario({
-      linkStyleMode: LinkStyleMode.Markdown,
+      linkSyntaxMode: LinkSyntaxMode.Markdown,
       query: 'target with',
       sourcePath: 'autocomplete/forced.md',
       useMarkdownLinks: false
@@ -232,7 +232,7 @@ describe('[[ autocomplete link syntax (Desktop)', () => {
     // Issue #46 follow-up: the suggester's context carries no file in a canvas text card, and the patch threw on it,
     // so `Enter` inserted nothing.
     const content = await runAutocompleteScenario({
-      linkStyleMode: LinkStyleMode.ObsidianSettingsDefault,
+      linkSyntaxMode: LinkSyntaxMode.ObsidianSettingsDefault,
       query: 'target with',
       sourcePath: 'autocomplete/board.canvas',
       useMarkdownLinks: true
@@ -246,7 +246,7 @@ describe('[[ autocomplete link syntax (Desktop)', () => {
     // a flow sequence, so the property lost its link.
     const content = await runAutocompleteScenario({
       expectedFirstSuggestionType: 'file',
-      linkStyleMode: LinkStyleMode.ObsidianSettingsDefault,
+      linkSyntaxMode: LinkSyntaxMode.ObsidianSettingsDefault,
       query: 'target with',
       sourceContent: `---\nrelated: ${CURSOR_MARKER}\n---\nbody\n`,
       sourcePath: 'autocomplete/frontmatter.md',
@@ -261,7 +261,7 @@ describe('[[ autocomplete link syntax (Desktop)', () => {
   it('should quote a markdown link typed as a frontmatter property value when frontmatter wikilinks are converted', async () => {
     const content = await runAutocompleteScenario({
       expectedFirstSuggestionType: 'file',
-      linkStyleMode: LinkStyleMode.ObsidianSettingsDefault,
+      linkSyntaxMode: LinkSyntaxMode.ObsidianSettingsDefault,
       query: 'target with',
       shouldConvertFrontmatterWikilinksToMarkdown: true,
       sourceContent: `---\nrelated: ${CURSOR_MARKER}\n---\nbody\n`,
@@ -327,7 +327,7 @@ describe('[[ autocomplete link syntax (Desktop)', () => {
 
     const content = await runAutocompleteScenario({
       expectedFirstSuggestionType: 'none',
-      linkStyleMode: LinkStyleMode.ObsidianSettingsDefault,
+      linkSyntaxMode: LinkSyntaxMode.ObsidianSettingsDefault,
       query: MISSING_NOTE_NAME,
       sourcePath: 'autocomplete/missing.md',
       useMarkdownLinks: true
@@ -371,7 +371,7 @@ async function runAutocompleteScenario(params: RunAutocompleteScenarioParams): P
         useVaultConfig,
         waitUntil
       },
-      linkStyleMode,
+      linkSyntaxMode,
       obsidianModule,
       pluginId,
       query,
@@ -435,7 +435,7 @@ async function runAutocompleteScenario(params: RunAutocompleteScenarioParams): P
       }
 
       await (settingTab as TestableSettingsTab).pluginSettingsComponent.editAndSave((settings) => {
-        settings.linkStyleMode = linkStyleMode;
+        settings.linkSyntaxMode = linkSyntaxMode;
         settings.shouldUseAngleBrackets = true;
         settings.shouldUseLeadingDotForRelativePaths = true;
         // Stated, not assumed: an earlier suite in the shared instance may have saved it off.
@@ -498,7 +498,7 @@ async function runAutocompleteScenario(params: RunAutocompleteScenarioParams): P
       canvasNodeId: CANVAS_NODE_ID,
       cursorMarker: CURSOR_MARKER,
       expectedFirstSuggestionType: params.expectedFirstSuggestionType ?? null,
-      linkStyleMode: params.linkStyleMode,
+      linkSyntaxMode: params.linkSyntaxMode,
       pluginId: PLUGIN_ID,
       query: params.query,
       shouldConvertFrontmatterWikilinksToMarkdown: params.shouldConvertFrontmatterWikilinksToMarkdown ?? false,
@@ -527,7 +527,7 @@ async function runPropertiesPanelScenario(params: RunPropertiesPanelScenarioPara
         useVaultConfig,
         waitUntil
       },
-      linkStyleMode,
+      linkSyntaxMode,
       obsidianModule,
       pluginId,
       propertyKey,
@@ -544,7 +544,7 @@ async function runPropertiesPanelScenario(params: RunPropertiesPanelScenarioPara
       }
 
       await (settingTab as TestableSettingsTab).pluginSettingsComponent.editAndSave((settings) => {
-        settings.linkStyleMode = linkStyleMode;
+        settings.linkSyntaxMode = linkSyntaxMode;
         settings.shouldUseAngleBrackets = true;
         settings.shouldUseLeadingDotForRelativePaths = true;
         // Stated, not assumed: an earlier suite in the shared instance may have saved it off.
@@ -606,7 +606,7 @@ async function runPropertiesPanelScenario(params: RunPropertiesPanelScenarioPara
       };
     },
     input: {
-      linkStyleMode: LinkStyleMode.ObsidianSettingsDefault,
+      linkSyntaxMode: LinkSyntaxMode.ObsidianSettingsDefault,
       pluginId: PLUGIN_ID,
       propertyKey: 'related',
       query: params.query,

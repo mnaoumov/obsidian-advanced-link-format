@@ -10,8 +10,8 @@ import { Platform } from 'obsidian';
 import type { PluginSettings } from './plugin-settings.ts';
 
 import { LinkConversionMode } from './link-conversion-mode.ts';
-import { LinkPathStyleMode } from './link-path-style-mode.ts';
-import { LinkStyleMode } from './link-style-mode.ts';
+import { LinkPathFormatMode } from './link-path-format-mode.ts';
+import { LinkSyntaxMode } from './link-syntax-mode.ts';
 
 interface PluginSettingsTabConstructorParams extends PluginSettingsTabBaseConstructorParams<PluginSettings> {
   readonly pluginSuggestionComponent: PluginSuggestionComponent;
@@ -230,17 +230,17 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           appendCodeBlock(f, '[alias](path/to/target.md)');
           f.appendText(', whatever that Obsidian setting says. Applies to links this plugin generates and to embeds being demoted, not only to links being converted.');
         }),
-        name: 'Link style',
+        name: 'Link syntax',
         render: (setting) => {
           setting.addDropdown((dropdown) => {
             dropdown.addOptions({
               /* eslint-disable perfectionist/sort-objects -- Need to keep order. */
-              [LinkStyleMode.PreserveExisting]: 'Preserve existing',
-              [LinkStyleMode.ObsidianSettingsDefault]: 'Obsidian settings default',
-              [LinkStyleMode.Markdown]: 'Markdown'
+              [LinkSyntaxMode.PreserveExisting]: 'Preserve existing',
+              [LinkSyntaxMode.ObsidianSettingsDefault]: 'Obsidian settings default',
+              [LinkSyntaxMode.Markdown]: 'Markdown'
               /* eslint-enable perfectionist/sort-objects -- Need to keep order. */
             });
-            this.bind({ propertyName: 'linkStyleMode', valueComponent: dropdown });
+            this.bind({ propertyName: 'linkSyntaxMode', valueComponent: dropdown });
           });
         }
       }),
@@ -396,18 +396,18 @@ export class PluginSettingsTab extends PluginSettingsTabBase<PluginSettings> {
           f.createEl('br');
           f.appendText('Outside the default, the two leading dot and slash settings above are applied as written rather than copied from the link being replaced.');
         }),
-        name: 'Link path style',
+        name: 'Link path format',
         render: (setting) => {
           setting.addDropdown((dropdown) => {
             dropdown.addOptions({
               /* eslint-disable perfectionist/sort-objects -- Need to keep order. */
-              [LinkPathStyleMode.ObsidianSettingsDefault]: 'Obsidian settings default',
-              [LinkPathStyleMode.RelativePathToTheSource]: 'Relative path to the source',
-              [LinkPathStyleMode.ShortestPathWhenPossible]: 'Shortest path when possible',
-              [LinkPathStyleMode.AbsolutePathInVault]: 'Absolute path in vault'
+              [LinkPathFormatMode.ObsidianSettingsDefault]: 'Obsidian settings default',
+              [LinkPathFormatMode.RelativePathToTheSource]: 'Relative path to the source',
+              [LinkPathFormatMode.ShortestPathWhenPossible]: 'Shortest path when possible',
+              [LinkPathFormatMode.AbsolutePathInVault]: 'Absolute path in vault'
               /* eslint-enable perfectionist/sort-objects -- Need to keep order. */
             });
-            this.bind({ propertyName: 'linkPathStyleMode', valueComponent: dropdown });
+            this.bind({ propertyName: 'linkPathFormatMode', valueComponent: dropdown });
           });
         }
       }),

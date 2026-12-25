@@ -31,7 +31,7 @@ import {
 import type { PluginSettings } from '../settings/plugin-settings.ts';
 
 import { LinkConversionMode } from '../settings/link-conversion-mode.ts';
-import { LinkStyleMode } from '../settings/link-style-mode.ts';
+import { LinkSyntaxMode } from '../settings/link-syntax-mode.ts';
 
 /**
  * Parameters for {@link runScenario}.
@@ -111,7 +111,7 @@ describe('shortening relative link paths (Desktop)', () => {
  */
 async function runScenario(params: RunScenarioParams): Promise<string> {
   return evalInObsidian({
-    async callback({ app, commandId, lib: { useVaultConfig }, linkStyleMode, mode, newLinkFormat, obsidianModule, pluginId, shortenedContent, sourcePath, targetPath, unconvertedContent }): Promise<string> {
+    async callback({ app, commandId, lib: { useVaultConfig }, linkSyntaxMode, mode, newLinkFormat, obsidianModule, pluginId, shortenedContent, sourcePath, targetPath, unconvertedContent }): Promise<string> {
       const EDITOR_WAIT_ATTEMPTS = 50;
       const EDITOR_WAIT_INTERVAL_IN_MILLISECONDS = 50;
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 5000;
@@ -127,7 +127,7 @@ async function runScenario(params: RunScenarioParams): Promise<string> {
       await (settingTab as TestableSettingsTab).pluginSettingsComponent.editAndSave((settings) => {
         settings.linkConversionMode = mode;
         // Each link keeps its own syntax, so the wikilink and the Markdown link are both asserted on their path alone.
-        settings.linkStyleMode = linkStyleMode;
+        settings.linkSyntaxMode = linkSyntaxMode;
         settings.shouldUseAngleBrackets = true;
         // Pinned, because the shortened links are asserted with their dot and an earlier suite may have switched it off.
         settings.shouldUseLeadingDotForRelativePaths = true;
@@ -189,7 +189,7 @@ async function runScenario(params: RunScenarioParams): Promise<string> {
     },
     input: {
       commandId: params.commandId,
-      linkStyleMode: LinkStyleMode.PreserveExisting,
+      linkSyntaxMode: LinkSyntaxMode.PreserveExisting,
       mode: LinkConversionMode.OnSaveCommand,
       newLinkFormat: params.newLinkFormat,
       pluginId: PLUGIN_ID,

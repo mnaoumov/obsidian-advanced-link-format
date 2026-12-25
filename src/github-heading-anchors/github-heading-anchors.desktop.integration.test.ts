@@ -32,7 +32,7 @@ import {
 import type { PluginSettings } from '../settings/plugin-settings.ts';
 
 import { LinkConversionMode } from '../settings/link-conversion-mode.ts';
-import { LinkStyleMode } from '../settings/link-style-mode.ts';
+import { LinkSyntaxMode } from '../settings/link-syntax-mode.ts';
 import { findHeadingByObsidianSubpath } from './github-heading-slug.ts';
 
 /**
@@ -82,7 +82,7 @@ Shared two
 describe('GitHub heading anchors (Desktop)', () => {
   beforeAll(async () => {
     await evalInObsidian({
-      async callback({ app, folder, lib: { useVaultConfig }, linkStyleMode, mode, pluginId, targetContent, targetPath }): Promise<void> {
+      async callback({ app, folder, lib: { useVaultConfig }, linkSyntaxMode, mode, pluginId, targetContent, targetPath }): Promise<void> {
         const INDEX_TIMEOUT_IN_MILLISECONDS = 5000;
         const POLL_INTERVAL_IN_MILLISECONDS = 100;
         await useVaultConfig({ values: { newLinkFormat: 'relative', useMarkdownLinks: true } });
@@ -93,7 +93,7 @@ describe('GitHub heading anchors (Desktop)', () => {
 
         await (settingTab as TestableSettingsTab).pluginSettingsComponent.editAndSave((settings) => {
           settings.linkConversionMode = mode;
-          settings.linkStyleMode = linkStyleMode;
+          settings.linkSyntaxMode = linkSyntaxMode;
           settings.shouldUseAngleBrackets = true;
           settings.shouldUseLeadingDotForRelativePaths = false;
           settings.shouldUseGitHubHeadingAnchors = true;
@@ -119,7 +119,7 @@ describe('GitHub heading anchors (Desktop)', () => {
       },
       input: {
         folder: FOLDER,
-        linkStyleMode: LinkStyleMode.PreserveExisting,
+        linkSyntaxMode: LinkSyntaxMode.PreserveExisting,
         mode: LinkConversionMode.OnExplicitCommand,
         pluginId: PLUGIN_ID,
         targetContent: TARGET_CONTENT,
@@ -132,11 +132,11 @@ describe('GitHub heading anchors (Desktop)', () => {
   // The suites share one vault and one plugin instance, so every setting changed above goes back to its default.
   afterAll(async () => {
     await evalInObsidian({
-      async callback({ app, linkConversionMode, linkStyleMode, pluginId }): Promise<void> {
+      async callback({ app, linkConversionMode, linkSyntaxMode, pluginId }): Promise<void> {
         const settingTab = app.setting.pluginTabs.find((tab) => tab.id === pluginId);
         await (settingTab as TestableSettingsTab | undefined)?.pluginSettingsComponent.editAndSave((settings) => {
           settings.linkConversionMode = linkConversionMode;
-          settings.linkStyleMode = linkStyleMode;
+          settings.linkSyntaxMode = linkSyntaxMode;
           settings.shouldUseAngleBrackets = true;
           settings.shouldUseLeadingDotForRelativePaths = true;
           settings.shouldUseGitHubHeadingAnchors = false;
@@ -144,7 +144,7 @@ describe('GitHub heading anchors (Desktop)', () => {
       },
       input: {
         linkConversionMode: LinkConversionMode.OnSaveCommand,
-        linkStyleMode: LinkStyleMode.ObsidianSettingsDefault,
+        linkSyntaxMode: LinkSyntaxMode.ObsidianSettingsDefault,
         pluginId: PLUGIN_ID
       },
       vaultPath: getTemporaryVault().path

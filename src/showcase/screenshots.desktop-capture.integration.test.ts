@@ -111,7 +111,7 @@ beforeAll(async () => {
       (app.workspace.rightSplit as WorkspaceSidedock).setSize(0);
       app.workspace.rightSplit.collapse();
 
-      // The plugin generates links in the style the VAULT is set to. Left at
+      // The plugin generates links in the syntax the VAULT is set to. Left at
       // Obsidian's default the convert command produced wikilinks, and the
       // angle-bracket form the shots are about never appeared. Relative paths
       // are what makes the leading './' meaningful.

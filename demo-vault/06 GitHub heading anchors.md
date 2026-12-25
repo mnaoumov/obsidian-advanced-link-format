@@ -16,7 +16,7 @@ These links are written the `GitHub` way. Click them, or hover over them, and Ob
 
 An embed of an anchor, such as `![[Guide#options-1]]`, shows that same section.
 
-To see the plugin write such links itself, this button turns on **Should use `GitHub` heading anchors**, sets **Link style** to **Markdown** (this vault otherwise follows Obsidian's **Use `[[Wikilinks]]`**, which is on by default), and writes a note holding a fresh link to each heading of the guide, generated exactly the way Obsidian generates the link you type:
+To see the plugin write such links itself, this button turns on **Should use `GitHub` heading anchors**, sets **Link syntax** to **Markdown** (this vault otherwise follows Obsidian's **Use `[[Wikilinks]]`**, which is on by default), and writes a note holding a fresh link to each heading of the guide, generated exactly the way Obsidian generates the link you type:
 
 ```code-button
 ---
@@ -25,7 +25,7 @@ caption: Write heading links as GitHub anchors
 await require('/demoSetup.ts').writeHeadingAnchorLinks(app);
 ```
 
-Manual equivalent: set **Link style** to **Markdown** and turn on **Should use `GitHub` heading anchors** in **Settings -> Community plugins -> `Advanced Link Format`**, then type `[[Guide#` in any note and pick a heading.
+Manual equivalent: set **Link syntax** to **Markdown** and turn on **Should use `GitHub` heading anchors** in **Settings -> Community plugins -> `Advanced Link Format`**, then type `[[Guide#` in any note and pick a heading.
 
 To rewrite the heading links a note already has, run `Convert links in current file` from [03 Convert links](<./03 Convert links.md>) with the setting on.
 
@@ -33,7 +33,7 @@ To rewrite the heading links a note already has, run `Convert links in current f
 ---
 caption: Turn GitHub heading anchors back off
 ---
-await require('/demoSetup.ts').changeSettings(app, { linkStyleMode: 'ObsidianSettingsDefault', shouldUseGitHubHeadingAnchors: false });
+await require('/demoSetup.ts').changeSettings(app, { linkSyntaxMode: 'ObsidianSettingsDefault', shouldUseGitHubHeadingAnchors: false });
 ```
 
-Manual equivalent: set **Link style** back to **Obsidian settings default** and turn **Should use `GitHub` heading anchors** off.
+Manual equivalent: set **Link syntax** back to **Obsidian settings default** and turn **Should use `GitHub` heading anchors** off.

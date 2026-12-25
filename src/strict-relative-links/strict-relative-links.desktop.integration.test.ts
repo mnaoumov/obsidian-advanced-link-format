@@ -31,7 +31,7 @@ import {
 import type { PluginSettings } from '../settings/plugin-settings.ts';
 
 import { LinkConversionMode } from '../settings/link-conversion-mode.ts';
-import { LinkStyleMode } from '../settings/link-style-mode.ts';
+import { LinkSyntaxMode } from '../settings/link-syntax-mode.ts';
 
 /**
  * What the scenario observed, one entry per setting state.
@@ -112,7 +112,7 @@ describe('strict relative link resolution (Desktop)', () => {
  */
 async function runScenario(): Promise<ScenarioResult> {
   return evalInObsidian({
-    async callback({ app, lib: { getVaultConfigOverride, useVaultConfig }, linkConversionMode, linkStyleMode, obsidianModule, pluginId }): Promise<ScenarioResult> {
+    async callback({ app, lib: { getVaultConfigOverride, useVaultConfig }, linkConversionMode, linkSyntaxMode, obsidianModule, pluginId }): Promise<ScenarioResult> {
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 5000;
       const SETTLE_POLL_INTERVAL_IN_MILLISECONDS = 100;
       const DUPLICATE_PATH = 'strict-links/c/only-in-b.md';
@@ -135,7 +135,7 @@ async function runScenario(): Promise<ScenarioResult> {
 
       const { pluginSettingsComponent } = settingTab as TestableSettingsTab;
 
-      const { linkConversionMode: originalLinkConversionMode, linkStyleMode: originalLinkStyleMode } = pluginSettingsComponent.settings;
+      const { linkConversionMode: originalLinkConversionMode, linkSyntaxMode: originalLinkSyntaxMode } = pluginSettingsComponent.settings;
 
       await setStrict(false);
 
@@ -184,7 +184,7 @@ async function runScenario(): Promise<ScenarioResult> {
         // The vault is shared with the other suites, which expect their own settings.
         await pluginSettingsComponent.editAndSave((settings) => {
           settings.linkConversionMode = originalLinkConversionMode;
-          settings.linkStyleMode = originalLinkStyleMode;
+          settings.linkSyntaxMode = originalLinkSyntaxMode;
         });
         await getVaultConfigOverride()?.restore();
       }
@@ -241,7 +241,7 @@ async function runScenario(): Promise<ScenarioResult> {
       async function setStrict(isStrict: boolean, shouldResolveUniqueNames = false): Promise<void> {
         await pluginSettingsComponent.editAndSave((settings) => {
           settings.linkConversionMode = linkConversionMode;
-          settings.linkStyleMode = linkStyleMode;
+          settings.linkSyntaxMode = linkSyntaxMode;
           settings.shouldResolveLinksStrictly = isStrict;
           settings.shouldResolveUniqueNamesWhenStrict = shouldResolveUniqueNames;
           settings.shouldUseLeadingDotForRelativePaths = true;
@@ -277,7 +277,7 @@ async function runScenario(): Promise<ScenarioResult> {
     },
     input: {
       linkConversionMode: LinkConversionMode.OnExplicitCommand,
-      linkStyleMode: LinkStyleMode.PreserveExisting,
+      linkSyntaxMode: LinkSyntaxMode.PreserveExisting,
       pluginId: PLUGIN_ID
     },
     vaultPath: getTemporaryVault().path
