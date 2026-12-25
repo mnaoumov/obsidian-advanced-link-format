@@ -170,7 +170,7 @@ describe('PluginSettingsTab', () => {
 
   // The Markdown option is the whole point of the row: without it the plugin can only ever write whatever
   // Obsidian's own `Use [[Wikilinks]]` setting says.
-  it('should offer all three link styles, Markdown last', () => {
+  it('should offer all three link syntaxes, Markdown last', () => {
     const tab = createTab();
     vi.spyOn(tab, 'bind').mockReturnValue(undefined);
     const setting = new SettingEx(tab.containerEl);

@@ -12,7 +12,7 @@ interface ConvertLinkPathsToRelativeInEntireVaultCommandHandlerConstructorParams
 }
 
 /**
- * Converts links in the entire vault, forcing the relative path style for this one run. The direct
+ * Converts links in the entire vault, forcing the relative path format for this one run. The direct
  * replacement for `Convert all link paths to relative` from `Consistent Attachments and Links`.
  */
 export class ConvertLinkPathsToRelativeInEntireVaultCommandHandler extends GlobalCommandHandler {
@@ -36,7 +36,7 @@ export class ConvertLinkPathsToRelativeInEntireVaultCommandHandler extends Globa
     const notes = await this.linkConverter.previewConversionInFolder({
       commandName: 'Convert link paths to relative',
       folder: this.app.vault.getRoot(),
-      shouldForceRelativeLinkPathStyle: true,
+      shouldForceRelativeLinkPathFormat: true,
       shouldResolveUnresolvedLinks: true
     });
     if (!notes) {
@@ -48,7 +48,7 @@ export class ConvertLinkPathsToRelativeInEntireVaultCommandHandler extends Globa
         await this.linkConverter.convertLinksInFolder({
           folder: this.app.vault.getRoot(),
           notes,
-          shouldForceRelativeLinkPathStyle: true,
+          shouldForceRelativeLinkPathFormat: true,
           shouldResolveUnresolvedLinks: true
         });
       },

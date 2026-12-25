@@ -63,7 +63,7 @@ const FOLDER_PATH = 'bulk-operation-commits';
 const SOURCE_PATH = `${FOLDER_PATH}/source.md`;
 const TARGET_PATH = `${FOLDER_PATH}/target.md`;
 const SOURCE_CONTENT = '[[target]]\n';
-// Any Markdown form will do: what the suite checks is the commits around the conversion, not its style.
+// Any Markdown form will do: what the suite checks is the commits around the conversion, not its format.
 const CONVERTED_LINK_PREFIX = '[target](';
 // Only a guard against a run that never ends: the wait follows the run's own lock, because the run calls git several
 // times before it converts anything, and on a loaded machine each call can take seconds.

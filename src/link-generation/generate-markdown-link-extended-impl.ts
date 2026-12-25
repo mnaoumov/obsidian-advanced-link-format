@@ -80,7 +80,7 @@ export class GenerateMarkdownLinkPatchComponent extends MonkeyAroundComponent {
  * image's size) would otherwise be skipped. So, when the wrapped method is not core's own, it is called,
  * and so is core's own method with the same arguments; an alias that differs between the two links is
  * the earlier patch's contribution, and it is handed to this plugin's generator. Everything else about
- * the link (its style, path and angle brackets) is still decided by this plugin's settings.
+ * the link (its syntax, path and angle brackets) is still decided by this plugin's settings.
  *
  * @param params - The intercepted call.
  * @returns The alias an earlier patch chose, or `null` when no earlier patch changed the alias.

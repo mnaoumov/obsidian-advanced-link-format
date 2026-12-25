@@ -11,7 +11,7 @@ interface ConvertLinkPathsToRelativeInFolderCommandHandlerConstructorParams {
 }
 
 /**
- * Converts links in the current folder, forcing the relative path style for this one run.
+ * Converts links in the current folder, forcing the relative path format for this one run.
  *
  * Palette-only, for the reason given on {@link ConvertLinkPathsToRelativeInFileCommandHandler}.
  */
@@ -38,7 +38,7 @@ export class ConvertLinkPathsToRelativeInFolderCommandHandler extends FolderComm
     const notes = await this.linkConverter.previewConversionInFolder({
       commandName: 'Convert link paths to relative',
       folder,
-      shouldForceRelativeLinkPathStyle: true,
+      shouldForceRelativeLinkPathFormat: true,
       shouldResolveUnresolvedLinks: true
     });
     if (!notes) {
@@ -50,7 +50,7 @@ export class ConvertLinkPathsToRelativeInFolderCommandHandler extends FolderComm
         await this.linkConverter.convertLinksInFolder({
           folder,
           notes,
-          shouldForceRelativeLinkPathStyle: true,
+          shouldForceRelativeLinkPathFormat: true,
           shouldResolveUnresolvedLinks: true
         });
       },

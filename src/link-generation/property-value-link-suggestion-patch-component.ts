@@ -19,7 +19,7 @@ interface PropertyValueLinkSuggestionPatchComponentConstructorParams {
  *
  * With Source mode off, a property value is edited in the Properties panel, whose own suggester builds the link
  * (`[[note]]`, always a wikilink) and commits it through `onSelectLink`; neither the editor's link suggester nor
- * `generateMarkdownLink` is involved, so `shouldConvertFrontmatterWikilinksToMarkdown` and the path style never reached
+ * `generateMarkdownLink` is involved, so `shouldConvertFrontmatterWikilinksToMarkdown` and the path format never reached
  * it. That suggester's class is not exported, so the first time one opens (`AbstractInputSuggest.open`), its class's
  * `selectSuggestion` is patched; for a chosen LINK suggestion, the value it commits is rewritten by
  * {@link rewritePropertyValueLink}. A value suggestion (`type: 'text'`) and `Shift+Enter` (the typed value) are left

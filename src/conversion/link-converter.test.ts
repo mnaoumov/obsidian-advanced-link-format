@@ -1,8 +1,8 @@
 import type { AbortSignalComponent } from '@mnaoumov/obsidian-lib/components/abort-signal-component';
 import type { PluginNoticeComponent } from '@mnaoumov/obsidian-lib/components/plugin-notice-component';
 import type {
-  LinkPathStyle,
-  LinkStyle
+  LinkPathFormat,
+  LinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
 import type { ResourceLockComponent } from '@mnaoumov/obsidian-lib/resource-lock';
 import type {
@@ -39,15 +39,15 @@ vi.mock('@mnaoumov/obsidian-lib/link', () => ({
   editReferencesInContent: vi.fn(),
   extractReferenceFile: vi.fn(),
   generateMarkdownLink: vi.fn(),
-  // `LinkPathStyle` and `LinkStyle` are real value imports in the converter now, so the mock has to carry
+  // `LinkPathFormat` and `LinkSyntax` are real value imports in the converter now, so the mock has to carry
   // them.
-  LinkPathStyle: {
+  LinkPathFormat: {
     AbsolutePathInVault: 'AbsolutePathInVault',
     ObsidianSettingsDefault: 'ObsidianSettingsDefault',
     RelativePathToTheSource: 'RelativePathToTheSource',
     ShortestPathWhenPossible: 'ShortestPathWhenPossible'
   },
-  LinkStyle: {
+  LinkSyntax: {
     Markdown: 'Markdown',
     ObsidianSettingsDefault: 'ObsidianSettingsDefault',
     PreserveExisting: 'PreserveExisting',
@@ -67,8 +67,8 @@ vi.mock('../github-heading-anchors/github-heading-anchor-link.ts', () => ({
   toGitHubHeadingAnchorLink: vi.fn()
 }));
 
-vi.mock('./frontmatter-wikilink-style.ts', () => ({
-  getLinkStyleForReference: vi.fn()
+vi.mock('./frontmatter-wikilink-syntax.ts', () => ({
+  getLinkSyntaxForReference: vi.fn()
 }));
 
 vi.mock('./link-target-exclusion.ts', () => ({
@@ -119,7 +119,7 @@ import { toGitHubHeadingAnchorLink } from '../github-heading-anchors/github-head
 // eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { previewBulkRun } from '../preview/bulk-run-preview.ts';
 // eslint-disable-next-line import-x/first -- vi.mock must precede imports.
-import { getLinkStyleForReference } from './frontmatter-wikilink-style.ts';
+import { getLinkSyntaxForReference } from './frontmatter-wikilink-syntax.ts';
 // eslint-disable-next-line import-x/first -- vi.mock must precede imports.
 import { LinkConverter } from './link-converter.ts';
 // eslint-disable-next-line import-x/first -- vi.mock must precede imports.
@@ -130,8 +130,8 @@ import {
   resolveUnresolvedLinksInFile
 } from './unresolved-link-resolver.ts';
 
-const LINK_STYLE = castTo<LinkStyle>('ObsidianSettingsDefault');
-const LINK_PATH_STYLE = castTo<LinkPathStyle>('ObsidianSettingsDefault');
+const LINK_SYNTAX = castTo<LinkSyntax>('ObsidianSettingsDefault');
+const LINK_PATH_FORMAT = castTo<LinkPathFormat>('ObsidianSettingsDefault');
 
 interface CreateConverterOptions {
   readonly shouldCommitBulkOperations?: boolean;
@@ -145,11 +145,11 @@ interface CreateConverterOptions {
 interface CreateConverterResult {
   readonly abortSignal: AbortSignal;
   readonly app: App;
-  readonly buildLinkPathStyleParams: ReturnType<typeof vi.fn>;
+  readonly buildLinkPathFormatParams: ReturnType<typeof vi.fn>;
   readonly converter: LinkConverter;
   readonly getActiveFile: ReturnType<typeof vi.fn>;
-  readonly getLinkPathStyle: ReturnType<typeof vi.fn>;
-  readonly getLinkStyle: ReturnType<typeof vi.fn>;
+  readonly getLinkPathFormat: ReturnType<typeof vi.fn>;
+  readonly getLinkSyntax: ReturnType<typeof vi.fn>;
   readonly isPathIgnored: ReturnType<typeof vi.fn>;
   readonly pluginNoticeComponent: PluginNoticeComponent;
   readonly resourceLockComponent: ResourceLockComponent;
@@ -165,16 +165,16 @@ function createConverter(options: CreateConverterOptions = {}): CreateConverterR
     }
   });
   const isPathIgnored = vi.fn<(path: string) => boolean>().mockReturnValue(false);
-  const getLinkStyle = vi.fn<() => LinkStyle>().mockReturnValue(LINK_STYLE);
-  const getLinkPathStyle = vi.fn<() => LinkPathStyle>().mockReturnValue(LINK_PATH_STYLE);
+  const getLinkSyntax = vi.fn<() => LinkSyntax>().mockReturnValue(LINK_SYNTAX);
+  const getLinkPathFormat = vi.fn<() => LinkPathFormat>().mockReturnValue(LINK_PATH_FORMAT);
   // The decoration half of this is `PluginSettings`' own business and is pinned in its own suite. What
-  // matters here is WHICH style the converter hands it, and that whatever comes back is spread into the
+  // matters here is WHICH syntax the converter hands it, and that whatever comes back is spread into the
   // call.
-  const buildLinkPathStyleParams = vi.fn((linkPathStyle: LinkPathStyle) => ({ linkPathStyle }));
+  const buildLinkPathFormatParams = vi.fn((linkPathFormat: LinkPathFormat) => ({ linkPathFormat }));
   const settings = strictProxy<PluginSettings>({
-    buildLinkPathStyleParams,
-    getLinkPathStyle,
-    getLinkStyle,
+    buildLinkPathFormatParams,
+    getLinkPathFormat,
+    getLinkSyntax,
     isPathIgnored,
     shouldCommitBulkOperations: options.shouldCommitBulkOperations ?? false,
     shouldConvertFrontmatterWikilinksToMarkdown: false,
@@ -200,11 +200,11 @@ function createConverter(options: CreateConverterOptions = {}): CreateConverterR
   return {
     abortSignal,
     app,
-    buildLinkPathStyleParams,
+    buildLinkPathFormatParams,
     converter,
     getActiveFile,
-    getLinkPathStyle,
-    getLinkStyle,
+    getLinkPathFormat,
+    getLinkSyntax,
     isPathIgnored,
     pluginNoticeComponent,
     resourceLockComponent
@@ -245,14 +245,14 @@ describe('LinkConverter', () => {
 
       await context.converter.convertLinksInFile({ file });
 
-      expect(context.getLinkStyle).toHaveBeenCalledOnce();
-      expect(context.getLinkPathStyle).toHaveBeenCalledOnce();
+      expect(context.getLinkSyntax).toHaveBeenCalledOnce();
+      expect(context.getLinkPathFormat).toHaveBeenCalledOnce();
       expect(vi.mocked(updateReferencesInFile)).toHaveBeenCalledExactlyOnceWith({
         abortSignal: context.abortSignal,
         app: context.app,
-        linkPathStyle: LINK_PATH_STYLE,
-        linkStyle: LINK_STYLE,
-        linkStyleProvider: expect.any(Function) as unknown,
+        linkPathFormat: LINK_PATH_FORMAT,
+        linkSyntax: LINK_SYNTAX,
+        linkSyntaxProvider: expect.any(Function) as unknown,
         newSourcePathOrFile: file,
         pluginNoticeComponent: context.pluginNoticeComponent,
         resourceLockComponent: context.resourceLockComponent,
@@ -282,71 +282,71 @@ describe('LinkConverter', () => {
       expect(vi.mocked(updateFileUrlLinksInFile).mock.calls[0]?.[0].shouldSkipReference).toBe(shouldSkipReference);
     });
 
-    // The per-reference decision is `getLinkStyleForReference`'s, pinned in its own suite. What matters here
-    // is that the provider hands it the run's style and the setting, and returns what it answers.
-    it('should decide the style per reference through getLinkStyleForReference', async () => {
+    // The per-reference decision is `getLinkSyntaxForReference`'s, pinned in its own suite. What matters here
+    // is that the provider hands it the run's syntax and the setting, and returns what it answers.
+    it('should decide the syntax per reference through getLinkSyntaxForReference', async () => {
       const context = createConverter();
-      vi.mocked(getLinkStyleForReference).mockReturnValue(castTo<LinkStyle>('Wikilink'));
+      vi.mocked(getLinkSyntaxForReference).mockReturnValue(castTo<LinkSyntax>('Wikilink'));
       const reference = { link: 'table.base', original: '[[table.base]]' };
 
       await context.converter.convertLinksInFile({
         file: createFile('note.md'),
-        shouldForceMarkdownLinkStyle: true
+        shouldForceMarkdownLinkSyntax: true
       });
 
-      const linkStyleProvider = vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkStyleProvider;
-      expect(linkStyleProvider?.(reference)).toBe('Wikilink');
-      expect(vi.mocked(getLinkStyleForReference)).toHaveBeenCalledExactlyOnceWith({
-        linkStyle: 'Markdown',
+      const linkSyntaxProvider = vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkSyntaxProvider;
+      expect(linkSyntaxProvider?.(reference)).toBe('Wikilink');
+      expect(vi.mocked(getLinkSyntaxForReference)).toHaveBeenCalledExactlyOnceWith({
+        linkSyntax: 'Markdown',
         reference,
         shouldConvertFrontmatterWikilinksToMarkdown: false
       });
     });
 
-    it('should force the markdown style without consulting the setting when asked to', async () => {
+    it('should force the markdown syntax without consulting the setting when asked to', async () => {
       const context = createConverter();
 
       await context.converter.convertLinksInFile({
         file: createFile('note.md'),
-        shouldForceMarkdownLinkStyle: true
+        shouldForceMarkdownLinkSyntax: true
       });
 
-      expect(context.getLinkStyle).not.toHaveBeenCalled();
-      expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkStyle).toBe('Markdown');
+      expect(context.getLinkSyntax).not.toHaveBeenCalled();
+      expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkSyntax).toBe('Markdown');
     });
 
-    it('should force the relative path style without consulting the setting when asked to', async () => {
+    it('should force the relative path format without consulting the setting when asked to', async () => {
       const context = createConverter();
 
       await context.converter.convertLinksInFile({
         file: createFile('note.md'),
-        shouldForceRelativeLinkPathStyle: true
+        shouldForceRelativeLinkPathFormat: true
       });
 
-      expect(context.getLinkPathStyle).not.toHaveBeenCalled();
-      expect(context.buildLinkPathStyleParams).toHaveBeenCalledExactlyOnceWith('RelativePathToTheSource');
-      expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkPathStyle).toBe('RelativePathToTheSource');
+      expect(context.getLinkPathFormat).not.toHaveBeenCalled();
+      expect(context.buildLinkPathFormatParams).toHaveBeenCalledExactlyOnceWith('RelativePathToTheSource');
+      expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkPathFormat).toBe('RelativePathToTheSource');
     });
 
-    // The two forced surfaces are independent: forcing the path style must not also force the link style.
-    it('should leave the link style to the setting when only the path style is forced', async () => {
+    // The two forced surfaces are independent: forcing the path format must not also force the link syntax.
+    it('should leave the link syntax to the setting when only the path format is forced', async () => {
       const context = createConverter();
 
       await context.converter.convertLinksInFile({
         file: createFile('note.md'),
-        shouldForceRelativeLinkPathStyle: true
+        shouldForceRelativeLinkPathFormat: true
       });
 
-      expect(context.getLinkStyle).toHaveBeenCalledOnce();
-      expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkStyle).toBe(LINK_STYLE);
+      expect(context.getLinkSyntax).toHaveBeenCalledOnce();
+      expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkSyntax).toBe(LINK_SYNTAX);
     });
 
-    // The decorations come from `buildLinkPathStyleParams`, so whatever it returns has to reach the call
+    // The decorations come from `buildLinkPathFormatParams`, so whatever it returns has to reach the call
     // rather than being dropped on the way.
     it('should spread the path params the settings build', async () => {
       const context = createConverter();
-      context.buildLinkPathStyleParams.mockReturnValue({
-        linkPathStyle: 'RelativePathToTheSource',
+      context.buildLinkPathFormatParams.mockReturnValue({
+        linkPathFormat: 'RelativePathToTheSource',
         shouldUseLeadingDotForRelativePaths: true,
         shouldUseLeadingSlashForAbsolutePaths: false
       });
@@ -354,7 +354,7 @@ describe('LinkConverter', () => {
       await context.converter.convertLinksInFile({ file: createFile('note.md') });
 
       expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0]).toMatchObject({
-        linkPathStyle: 'RelativePathToTheSource',
+        linkPathFormat: 'RelativePathToTheSource',
         shouldUseLeadingDotForRelativePaths: true,
         shouldUseLeadingSlashForAbsolutePaths: false
       });
@@ -603,7 +603,7 @@ describe('LinkConverter', () => {
         expect(vi.mocked(editReferences)).not.toHaveBeenCalled();
       });
 
-      it('should rewrite heading subpaths as anchors after the style pass, skipping links in headings', async () => {
+      it('should rewrite heading subpaths as anchors after the syntax pass, skipping links in headings', async () => {
         const context = createConverter({ shouldUseGitHubHeadingAnchors: true });
         const file = createFile('note.md');
         const targetFile = createFile('target.md');
@@ -668,7 +668,7 @@ describe('LinkConverter', () => {
       expect(loopParams?.progressBarTitle).toBe('Converting links in folder "sub/folder" ...');
     });
 
-    it('should say what it is doing and force the style on every file when converting to Markdown', async () => {
+    it('should say what it is doing and force the syntax on every file when converting to Markdown', async () => {
       const context = createConverter();
       const folder = strictProxy<TFolder>({ path: '/' });
       const file = createFile('note.md');
@@ -679,17 +679,17 @@ describe('LinkConverter', () => {
 
       await context.converter.convertLinksInFolder({
         folder,
-        shouldForceMarkdownLinkStyle: true
+        shouldForceMarkdownLinkSyntax: true
       });
 
       const loopParams = vi.mocked(loop).mock.calls[0]?.[0];
       expect(loopParams?.progressBarTitle).toBe('Converting links to Markdown in entire vault...');
       expect(loopParams?.buildNoticeMessage({ item: file, iterationString: '1/1' }))
         .toBe('Converting links to Markdown in note 1/1 - note.md');
-      expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkStyle).toBe('Markdown');
+      expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkSyntax).toBe('Markdown');
     });
 
-    it('should say what it is doing and force the path style on every file when converting to relative', async () => {
+    it('should say what it is doing and force the path format on every file when converting to relative', async () => {
       const context = createConverter();
       const folder = strictProxy<TFolder>({ path: '/' });
       const file = createFile('note.md');
@@ -700,14 +700,14 @@ describe('LinkConverter', () => {
 
       await context.converter.convertLinksInFolder({
         folder,
-        shouldForceRelativeLinkPathStyle: true
+        shouldForceRelativeLinkPathFormat: true
       });
 
       const loopParams = vi.mocked(loop).mock.calls[0]?.[0];
       expect(loopParams?.progressBarTitle).toBe('Converting link paths to relative in entire vault...');
       expect(loopParams?.buildNoticeMessage({ item: file, iterationString: '1/1' }))
         .toBe('Converting link paths to relative in note 1/1 - note.md');
-      expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkPathStyle).toBe('RelativePathToTheSource');
+      expect(vi.mocked(updateReferencesInFile).mock.calls[0]?.[0].linkPathFormat).toBe('RelativePathToTheSource');
     });
 
     it('should build a notice message and convert each looped file', async () => {
@@ -780,8 +780,8 @@ describe('LinkConverter', () => {
       }));
       expect(vi.mocked(updateReferencesInContent)).toHaveBeenCalledWith(expect.objectContaining({
         content: 'body|resolved',
-        linkPathStyle: LINK_PATH_STYLE,
-        linkStyle: LINK_STYLE,
+        linkPathFormat: LINK_PATH_FORMAT,
+        linkSyntax: LINK_SYNTAX,
         newSourcePathOrFile: file,
         shouldSkipReferencesInHeadings: true
       }));
@@ -807,18 +807,18 @@ describe('LinkConverter', () => {
       expect(vi.mocked(updateFileUrlLinksInContent)).not.toHaveBeenCalled();
     });
 
-    it('should write a link to a planned note in the run\'s final style', async () => {
+    it('should write a link to a planned note in the run\'s final syntax', async () => {
       const context = createConverter({ shouldCreateMissingNotes: true });
       const file = createFile('note.md');
       const link = strictProxy<Reference>({ displayText: 'Missing', original: '[[Missing]]' });
       vi.mocked(generateMarkdownLink).mockReturnValue('[Missing](<Missing.md>)');
-      vi.mocked(getLinkStyleForReference).mockReturnValueOnce(castTo<LinkStyle>('Markdown')).mockReturnValueOnce(null);
+      vi.mocked(getLinkSyntaxForReference).mockReturnValueOnce(castTo<LinkSyntax>('Markdown')).mockReturnValueOnce(null);
 
       await context.converter.convertLinksInContent({
         content: 'body',
         file,
         plannedNotePaths: new Map(),
-        shouldForceMarkdownLinkStyle: true,
+        shouldForceMarkdownLinkSyntax: true,
         shouldResolveUnresolvedLinks: true
       });
 
@@ -828,8 +828,8 @@ describe('LinkConverter', () => {
         alias: 'Missing',
         app: context.app,
         isNonExistingFileAllowed: true,
-        linkPathStyle: LINK_PATH_STYLE,
-        linkStyle: 'Markdown',
+        linkPathFormat: LINK_PATH_FORMAT,
+        linkSyntax: 'Markdown',
         originalLink: '[[Missing]]',
         sourcePathOrFile: file,
         targetPathOrFile: 'Missing.md'
@@ -837,7 +837,7 @@ describe('LinkConverter', () => {
 
       const linkWithoutDisplayText = castTo<Reference>({ displayText: undefined, original: '[[Missing]]' });
       generatePlannedNoteLink?.({ link: linkWithoutDisplayText, notePath: 'Missing.md' });
-      expect(vi.mocked(generateMarkdownLink).mock.lastCall?.[0].linkStyle).toBeUndefined();
+      expect(vi.mocked(generateMarkdownLink).mock.lastCall?.[0].linkSyntax).toBeUndefined();
       expect(vi.mocked(generateMarkdownLink).mock.lastCall?.[0].alias).toBe('');
     });
   });
@@ -854,7 +854,7 @@ describe('LinkConverter', () => {
       const result = await context.converter.previewConversionInFolder({
         commandName: 'Convert links to Markdown',
         folder,
-        shouldForceMarkdownLinkStyle: true
+        shouldForceMarkdownLinkSyntax: true
       });
 
       expect(result).toBe(notes);
@@ -868,7 +868,7 @@ describe('LinkConverter', () => {
         pluginNoticeComponent: context.pluginNoticeComponent
       });
       expect(await params?.transform({ content: 'body', file })).toBe('converted');
-      expect(vi.mocked(updateReferencesInContent)).toHaveBeenCalledWith(expect.objectContaining({ content: 'body', linkStyle: 'Markdown' }));
+      expect(vi.mocked(updateReferencesInContent)).toHaveBeenCalledWith(expect.objectContaining({ content: 'body', linkSyntax: 'Markdown' }));
     });
 
     it('should not call the run committed when commits are off', async () => {

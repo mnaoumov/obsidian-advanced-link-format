@@ -102,7 +102,7 @@ describe('ConvertLinkPathsToRelativeInFileCommandHandler', () => {
     expect(handler.buildCommand().checkCallback?.(true)).toBe(false);
   });
 
-  it('should force the relative path style when executed', async () => {
+  it('should force the relative path format when executed', async () => {
     const file = createFile('note.md');
     activeFile = file;
 
@@ -111,7 +111,7 @@ describe('ConvertLinkPathsToRelativeInFileCommandHandler', () => {
     await vi.waitFor(() => {
       expect(convertLinksInFile).toHaveBeenCalledExactlyOnceWith({
         file,
-        shouldForceRelativeLinkPathStyle: true,
+        shouldForceRelativeLinkPathFormat: true,
         shouldPromptForExcludedFile: true,
         shouldResolveUnresolvedLinks: true
       });

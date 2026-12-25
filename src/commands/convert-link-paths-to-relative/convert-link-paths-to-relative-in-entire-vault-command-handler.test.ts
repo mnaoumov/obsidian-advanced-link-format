@@ -42,7 +42,7 @@ describe('ConvertLinkPathsToRelativeInEntireVaultCommandHandler', () => {
     expect(handler).toBeInstanceOf(ConvertLinkPathsToRelativeInEntireVaultCommandHandler);
   });
 
-  it('should force the relative path style over the vault root folder on execute', async () => {
+  it('should force the relative path format over the vault root folder on execute', async () => {
     const root = app.vault.getRoot();
     handler.buildCommand().checkCallback?.(false);
 
@@ -50,13 +50,13 @@ describe('ConvertLinkPathsToRelativeInEntireVaultCommandHandler', () => {
       expect(previewConversionInFolder).toHaveBeenCalledExactlyOnceWith({
         commandName: 'Convert link paths to relative',
         folder: root,
-        shouldForceRelativeLinkPathStyle: true,
+        shouldForceRelativeLinkPathFormat: true,
         shouldResolveUnresolvedLinks: true
       });
       expect(convertLinksInFolder).toHaveBeenCalledExactlyOnceWith({
         folder: root,
         notes: PLANNED_NOTES,
-        shouldForceRelativeLinkPathStyle: true,
+        shouldForceRelativeLinkPathFormat: true,
         shouldResolveUnresolvedLinks: true
       });
       expect(runBulkOperation).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ summary: 'Convert link paths to relative in entire vault' }));

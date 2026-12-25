@@ -13,8 +13,8 @@ import type { GenerateMarkdownLinkParams } from '@mnaoumov/obsidian-lib/link';
 import type { App } from 'obsidian';
 
 import {
-  LinkPathStyle as LibraryLinkPathStyle,
-  LinkStyle as LibraryLinkStyle
+  LinkPathFormat as LibraryLinkPathFormat,
+  LinkSyntax as LibraryLinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
 
 import type {
@@ -28,18 +28,18 @@ import type {
  */
 type ToGenerateMarkdownLinkParamsOptions = GenerateMarkdownLinkExtendedOptions;
 
-const LINK_PATH_STYLES: Readonly<Record<`${LinkPathStyle}`, LibraryLinkPathStyle>> = {
-  AbsolutePathInVault: LibraryLinkPathStyle.AbsolutePathInVault,
-  ObsidianSettingsDefault: LibraryLinkPathStyle.ObsidianSettingsDefault,
-  RelativePathToTheSource: LibraryLinkPathStyle.RelativePathToTheSource,
-  ShortestPathWhenPossible: LibraryLinkPathStyle.ShortestPathWhenPossible
+const LINK_PATH_STYLES: Readonly<Record<`${LinkPathStyle}`, LibraryLinkPathFormat>> = {
+  AbsolutePathInVault: LibraryLinkPathFormat.AbsolutePathInVault,
+  ObsidianSettingsDefault: LibraryLinkPathFormat.ObsidianSettingsDefault,
+  RelativePathToTheSource: LibraryLinkPathFormat.RelativePathToTheSource,
+  ShortestPathWhenPossible: LibraryLinkPathFormat.ShortestPathWhenPossible
 };
 
-const LINK_STYLES: Readonly<Record<`${LinkStyle}`, LibraryLinkStyle>> = {
-  Markdown: LibraryLinkStyle.Markdown,
-  ObsidianSettingsDefault: LibraryLinkStyle.ObsidianSettingsDefault,
-  PreserveExisting: LibraryLinkStyle.PreserveExisting,
-  Wikilink: LibraryLinkStyle.Wikilink
+const LINK_STYLES: Readonly<Record<`${LinkStyle}`, LibraryLinkSyntax>> = {
+  Markdown: LibraryLinkSyntax.Markdown,
+  ObsidianSettingsDefault: LibraryLinkSyntax.ObsidianSettingsDefault,
+  PreserveExisting: LibraryLinkSyntax.PreserveExisting,
+  Wikilink: LibraryLinkSyntax.Wikilink
 };
 
 /**
@@ -59,7 +59,7 @@ export function toGenerateMarkdownLinkParams(app: App, options: ToGenerateMarkdo
   return {
     app,
     ...rest,
-    ...(linkPathStyle !== undefined && { linkPathStyle: LINK_PATH_STYLES[linkPathStyle] }),
-    ...(linkStyle !== undefined && { linkStyle: LINK_STYLES[linkStyle] })
+    ...(linkPathStyle !== undefined && { linkPathFormat: LINK_PATH_STYLES[linkPathStyle] }),
+    ...(linkStyle !== undefined && { linkSyntax: LINK_STYLES[linkStyle] })
   };
 }

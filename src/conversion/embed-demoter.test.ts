@@ -281,7 +281,7 @@ describe('EmbedDemoter', () => {
         expect(vi.mocked(generateMarkdownLink)).not.toHaveBeenCalled();
       });
 
-      it('should generate a non-embed link that preserves the original style and alias', async () => {
+      it('should generate a non-embed link that preserves the original syntax and alias', async () => {
         const context = createDemoter();
         const file = createFile('note.md');
         const targetFile = createFile('Materials/Diagram.png', 'Diagram.png');

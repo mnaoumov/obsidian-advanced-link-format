@@ -1,4 +1,4 @@
-import { LinkPathStyle } from '@mnaoumov/obsidian-lib/link';
+import { LinkPathFormat } from '@mnaoumov/obsidian-lib/link';
 import {
   describe,
   expect,
@@ -108,37 +108,37 @@ describe('PluginSettings', () => {
     });
   });
 
-  describe('buildLinkPathStyleParams', () => {
+  describe('buildLinkPathFormatParams', () => {
     // Under the default, `@mnaoumov/obsidian-lib` reads the leading dot and slash off the link being replaced.
     // Stating them would rewrite links nobody asked to have rewritten.
-    it('should state the style alone under the Obsidian default', () => {
+    it('should state the format alone under the Obsidian default', () => {
       const settings = new PluginSettings();
 
-      expect(settings.buildLinkPathStyleParams(LinkPathStyle.ObsidianSettingsDefault)).toEqual({
-        linkPathStyle: LinkPathStyle.ObsidianSettingsDefault
+      expect(settings.buildLinkPathFormatParams(LinkPathFormat.ObsidianSettingsDefault)).toEqual({
+        linkPathFormat: LinkPathFormat.ObsidianSettingsDefault
       });
     });
 
-    // The original link's own dot and slash are evidence about a path style it no longer has: forcing
+    // The original link's own dot and slash are evidence about a path format it no longer has: forcing
     // relative on an absolute link to a sibling note would otherwise drop the `./` the plugin exists for.
-    it('should state both decorations under a forced style', () => {
+    it('should state both decorations under a forced format', () => {
       const settings = new PluginSettings();
       settings.shouldUseLeadingDotForRelativePaths = false;
       settings.shouldUseLeadingSlashForAbsolutePaths = true;
 
-      expect(settings.buildLinkPathStyleParams(LinkPathStyle.RelativePathToTheSource)).toEqual({
-        linkPathStyle: LinkPathStyle.RelativePathToTheSource,
+      expect(settings.buildLinkPathFormatParams(LinkPathFormat.RelativePathToTheSource)).toEqual({
+        linkPathFormat: LinkPathFormat.RelativePathToTheSource,
         shouldUseLeadingDotForRelativePaths: false,
         shouldUseLeadingSlashForAbsolutePaths: true
       });
     });
 
-    it('should state both decorations under every other forced style too', () => {
+    it('should state both decorations under every other forced format too', () => {
       const settings = new PluginSettings();
 
-      for (const linkPathStyle of [LinkPathStyle.AbsolutePathInVault, LinkPathStyle.ShortestPathWhenPossible]) {
-        expect(settings.buildLinkPathStyleParams(linkPathStyle)).toEqual({
-          linkPathStyle,
+      for (const linkPathFormat of [LinkPathFormat.AbsolutePathInVault, LinkPathFormat.ShortestPathWhenPossible]) {
+        expect(settings.buildLinkPathFormatParams(linkPathFormat)).toEqual({
+          linkPathFormat,
           shouldUseLeadingDotForRelativePaths: true,
           shouldUseLeadingSlashForAbsolutePaths: true
         });
@@ -146,74 +146,74 @@ describe('PluginSettings', () => {
     });
   });
 
-  describe('getGeneratedLinkPathStyle', () => {
-    it('should force the style in every mode but the Obsidian default', () => {
+  describe('getGeneratedLinkPathFormat', () => {
+    it('should force the format in every mode but the Obsidian default', () => {
       const settings = new PluginSettings();
 
       settings.linkPathStyleMode = LinkPathStyleMode.RelativePathToTheSource;
-      expect(settings.getGeneratedLinkPathStyle()).toBe('RelativePathToTheSource');
+      expect(settings.getGeneratedLinkPathFormat()).toBe('RelativePathToTheSource');
       settings.linkPathStyleMode = LinkPathStyleMode.ShortestPathWhenPossible;
-      expect(settings.getGeneratedLinkPathStyle()).toBe('ShortestPathWhenPossible');
+      expect(settings.getGeneratedLinkPathFormat()).toBe('ShortestPathWhenPossible');
       settings.linkPathStyleMode = LinkPathStyleMode.AbsolutePathInVault;
-      expect(settings.getGeneratedLinkPathStyle()).toBe('AbsolutePathInVault');
+      expect(settings.getGeneratedLinkPathFormat()).toBe('AbsolutePathInVault');
     });
 
-    // Not for the `originalLink` inference `getGeneratedLinkStyle` protects — there is none for the path
-    // style — but because these params are merged with `Object.assign`, so a key left in place would
+    // Not for the `originalLink` inference `getGeneratedLinkSyntax` protects — there is none for the path
+    // format — but because these params are merged with `Object.assign`, so a key left in place would
     // clobber another plugin's default instead of standing aside for it.
     it('should say nothing under the Obsidian default, so the merge stands aside', () => {
       const settings = new PluginSettings();
 
       settings.linkPathStyleMode = LinkPathStyleMode.ObsidianSettingsDefault;
-      expect(settings.getGeneratedLinkPathStyle()).toBeNull();
+      expect(settings.getGeneratedLinkPathFormat()).toBeNull();
     });
   });
 
-  describe('getGeneratedLinkStyle', () => {
+  describe('getGeneratedLinkSyntax', () => {
     it('should force Markdown only in the Markdown mode', () => {
       const settings = new PluginSettings();
 
       settings.linkStyleMode = LinkStyleMode.Markdown;
-      expect(settings.getGeneratedLinkStyle()).toBe('Markdown');
+      expect(settings.getGeneratedLinkSyntax()).toBe('Markdown');
     });
 
-    // The other two modes ARE what `@mnaoumov/obsidian-lib` does with no style at all, and saying so out loud
+    // The other two modes ARE what `@mnaoumov/obsidian-lib` does with no syntax at all, and saying so out loud
     // would beat the `originalLink` inference embed demotion depends on.
     it('should say nothing in the other modes, leaving the inference alone', () => {
       const settings = new PluginSettings();
 
       settings.linkStyleMode = LinkStyleMode.PreserveExisting;
-      expect(settings.getGeneratedLinkStyle()).toBeNull();
+      expect(settings.getGeneratedLinkSyntax()).toBeNull();
       settings.linkStyleMode = LinkStyleMode.ObsidianSettingsDefault;
-      expect(settings.getGeneratedLinkStyle()).toBeNull();
+      expect(settings.getGeneratedLinkSyntax()).toBeNull();
     });
   });
 
-  describe('getLinkPathStyle', () => {
-    it('should map each mode to its link path style', () => {
+  describe('getLinkPathFormat', () => {
+    it('should map each mode to its link path format', () => {
       const settings = new PluginSettings();
 
       settings.linkPathStyleMode = LinkPathStyleMode.AbsolutePathInVault;
-      expect(settings.getLinkPathStyle()).toBe('AbsolutePathInVault');
+      expect(settings.getLinkPathFormat()).toBe('AbsolutePathInVault');
       settings.linkPathStyleMode = LinkPathStyleMode.ObsidianSettingsDefault;
-      expect(settings.getLinkPathStyle()).toBe('ObsidianSettingsDefault');
+      expect(settings.getLinkPathFormat()).toBe('ObsidianSettingsDefault');
       settings.linkPathStyleMode = LinkPathStyleMode.RelativePathToTheSource;
-      expect(settings.getLinkPathStyle()).toBe('RelativePathToTheSource');
+      expect(settings.getLinkPathFormat()).toBe('RelativePathToTheSource');
       settings.linkPathStyleMode = LinkPathStyleMode.ShortestPathWhenPossible;
-      expect(settings.getLinkPathStyle()).toBe('ShortestPathWhenPossible');
+      expect(settings.getLinkPathFormat()).toBe('ShortestPathWhenPossible');
     });
   });
 
-  describe('getLinkStyle', () => {
-    it('should map each mode to its link style', () => {
+  describe('getLinkSyntax', () => {
+    it('should map each mode to its link syntax', () => {
       const settings = new PluginSettings();
 
       settings.linkStyleMode = LinkStyleMode.Markdown;
-      expect(settings.getLinkStyle()).toBe('Markdown');
+      expect(settings.getLinkSyntax()).toBe('Markdown');
       settings.linkStyleMode = LinkStyleMode.PreserveExisting;
-      expect(settings.getLinkStyle()).toBe('PreserveExisting');
+      expect(settings.getLinkSyntax()).toBe('PreserveExisting');
       settings.linkStyleMode = LinkStyleMode.ObsidianSettingsDefault;
-      expect(settings.getLinkStyle()).toBe('ObsidianSettingsDefault');
+      expect(settings.getLinkSyntax()).toBe('ObsidianSettingsDefault');
     });
   });
 

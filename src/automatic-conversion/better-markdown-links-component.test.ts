@@ -1,8 +1,8 @@
 import type { AbortSignalComponent } from '@mnaoumov/obsidian-lib/components/abort-signal-component';
 import type { ConsoleDebugComponent } from '@mnaoumov/obsidian-lib/components/console-debug-component';
 import type {
-  LinkPathStyle,
-  LinkStyle
+  LinkPathFormat,
+  LinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
 import type { CachedMetadataEx } from '@mnaoumov/obsidian-lib/metadata-cache';
 import type {
@@ -125,8 +125,8 @@ const NOTE_CONTENT = 'note content';
 
 interface CreateContextOptions {
   readonly files?: ConfiguredFiles;
-  readonly generatedLinkPathStyle?: LinkPathStyle;
-  readonly generatedLinkStyle?: LinkStyle;
+  readonly generatedLinkPathFormat?: LinkPathFormat;
+  readonly generatedLinkSyntax?: LinkSyntax;
   readonly shouldNormalizeFileLinks?: boolean;
   readonly shouldUseGitHubHeadingAnchors?: boolean;
 }
@@ -203,11 +203,11 @@ function createContext(options: CreateContextOptions = {}): TestContext {
   const settings = strictProxy<PluginSettings>({
     // The decoration half belongs to `PluginSettings` and is pinned in its own suite; what this one cares
     // about is that whatever comes back reaches the `convertLink` probe.
-    buildLinkPathStyleParams: vi.fn((linkPathStyle: LinkPathStyle) => ({ linkPathStyle })),
-    getGeneratedLinkPathStyle: vi.fn().mockReturnValue(options.generatedLinkPathStyle ?? null),
-    getGeneratedLinkStyle: vi.fn().mockReturnValue(options.generatedLinkStyle ?? null),
-    getLinkPathStyle: vi.fn().mockReturnValue('ObsidianSettingsDefault'),
-    getLinkStyle: vi.fn().mockReturnValue('ObsidianSettingsDefault'),
+    buildLinkPathFormatParams: vi.fn((linkPathFormat: LinkPathFormat) => ({ linkPathFormat })),
+    getGeneratedLinkPathFormat: vi.fn().mockReturnValue(options.generatedLinkPathFormat ?? null),
+    getGeneratedLinkSyntax: vi.fn().mockReturnValue(options.generatedLinkSyntax ?? null),
+    getLinkPathFormat: vi.fn().mockReturnValue('ObsidianSettingsDefault'),
+    getLinkSyntax: vi.fn().mockReturnValue('ObsidianSettingsDefault'),
     isPathIgnored,
     shouldAllowEmptyEmbedAlias: false,
     shouldConvertFrontmatterWikilinksToMarkdown: false,
@@ -368,27 +368,27 @@ describe('BetterMarkdownLinksComponent', () => {
         shouldUseLeadingSlashForAbsolutePaths: true,
         titleProperty: 'title'
       });
-      // No `linkStyle` KEY at all, not a `linkStyle: undefined`: these params are merged with
-      // `Object.assign`, so the key would clobber a style another plugin's function had set.
-      expect(lastFunction?.()).not.toHaveProperty('linkStyle');
+      // No `linkSyntax` KEY at all, not a `linkSyntax: undefined`: these params are merged with
+      // `Object.assign`, so the key would clobber a syntax another plugin's function had set.
+      expect(lastFunction?.()).not.toHaveProperty('linkSyntax');
       // The same argument, one axis over.
-      expect(lastFunction?.()).not.toHaveProperty('linkPathStyle');
+      expect(lastFunction?.()).not.toHaveProperty('linkPathFormat');
     });
 
-    it('should carry the forced markdown style into the default link generation params', () => {
-      const context = createContext({ generatedLinkStyle: castTo<LinkStyle>('Markdown') });
+    it('should carry the forced markdown syntax into the default link generation params', () => {
+      const context = createContext({ generatedLinkSyntax: castTo<LinkSyntax>('Markdown') });
 
       loadComponent(context);
 
-      expect(getGenerateMarkdownLinkDefaultParamsFns().at(-1)?.()).toMatchObject({ linkStyle: 'Markdown' });
+      expect(getGenerateMarkdownLinkDefaultParamsFns().at(-1)?.()).toMatchObject({ linkSyntax: 'Markdown' });
     });
 
-    it('should carry the forced link path style into the default link generation params', () => {
-      const context = createContext({ generatedLinkPathStyle: castTo<LinkPathStyle>('RelativePathToTheSource') });
+    it('should carry the forced link path format into the default link generation params', () => {
+      const context = createContext({ generatedLinkPathFormat: castTo<LinkPathFormat>('RelativePathToTheSource') });
 
       loadComponent(context);
 
-      expect(getGenerateMarkdownLinkDefaultParamsFns().at(-1)?.()).toMatchObject({ linkPathStyle: 'RelativePathToTheSource' });
+      expect(getGenerateMarkdownLinkDefaultParamsFns().at(-1)?.()).toMatchObject({ linkPathFormat: 'RelativePathToTheSource' });
     });
   });
 
@@ -560,7 +560,7 @@ describe('BetterMarkdownLinksComponent', () => {
       expect(vi.mocked(parseMetadata)).toHaveBeenCalledWith(context.app, NOTE_CONTENT, expect.anything());
     });
 
-    it('should not convert when all links already match the target style', async () => {
+    it('should not convert when all links already match the target format', async () => {
       const context = createContext();
       vi.mocked(getReferences).mockReturnValue([makeLink('converted')]);
 
@@ -569,7 +569,7 @@ describe('BetterMarkdownLinksComponent', () => {
       expect(context.convertLinksInFile).not.toHaveBeenCalled();
     });
 
-    it('should convert when a link differs from the target style', async () => {
+    it('should convert when a link differs from the target format', async () => {
       const context = createContext();
       const file = makeTFile('note.md');
       vi.mocked(getReferences).mockReturnValue([makeLink('[[different]]')]);

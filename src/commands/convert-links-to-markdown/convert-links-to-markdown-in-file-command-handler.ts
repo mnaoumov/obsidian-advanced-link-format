@@ -10,7 +10,7 @@ interface ConvertLinksToMarkdownInFileCommandHandlerConstructorParams {
 }
 
 /**
- * Converts links in the current file, forcing the markdown style for this one run.
+ * Converts links in the current file, forcing the markdown syntax for this one run.
  *
  * Palette-only, deliberately: `Convert links in file` already sits in the file menu, and a second, nearly
  * identically named row beside it would cost more than it explains.
@@ -35,7 +35,7 @@ export class ConvertLinksToMarkdownInFileCommandHandler extends FileCommandHandl
   protected override async executeFile(file: TFile): Promise<void> {
     await this.linkConverter.convertLinksInFile({
       file,
-      shouldForceMarkdownLinkStyle: true,
+      shouldForceMarkdownLinkSyntax: true,
       shouldPromptForExcludedFile: true,
       shouldResolveUnresolvedLinks: true
     });

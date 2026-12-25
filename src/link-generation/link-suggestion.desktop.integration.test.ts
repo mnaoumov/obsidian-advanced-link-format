@@ -1,7 +1,7 @@
 /**
  * @file
  *
- * Integration suite for issue #46: a link inserted by the `[[` autocomplete is written in the configured style.
+ * Integration suite for issue #46: a link inserted by the `[[` autocomplete is written in the configured format.
  *
  * Obsidian's link suggester builds the inserted link itself and never calls `fileManager.generateMarkdownLink`, so
  * before the fix it inserted `[target with space](target%20with%20space.md)` whatever this plugin's settings said. Each
@@ -56,7 +56,7 @@ interface RunAutocompleteScenarioParams {
   readonly expectedFirstSuggestionType?: string;
 
   /**
-   * The plugin's link style mode.
+   * The plugin's link syntax mode.
    */
   readonly linkStyleMode: LinkStyleMode;
 
@@ -169,7 +169,7 @@ const CANVAS_NODE_ID = 'card';
 const MISSING_NOTE_NAME = 'unwritten chapter';
 const MISSING_NOTE_PATH = `autocomplete/${MISSING_NOTE_NAME}.md`;
 
-describe('[[ autocomplete link style (Desktop)', () => {
+describe('[[ autocomplete link syntax (Desktop)', () => {
   beforeAll(async () => {
     await evalInObsidian({
       async callback({ app, lib: { useVaultConfig }, targetContent, targetPath }) {
@@ -299,7 +299,7 @@ describe('[[ autocomplete link style (Desktop)', () => {
     [false, '[[./target with space|target with space]]', './target with space'],
     [true, '[target with space](<./target with space.md>)', './target with space.md']
   ])(
-    'should commit a link chosen in the Properties panel in the configured style (frontmatter wikilinks converted: %s)',
+    'should commit a link chosen in the Properties panel in the configured format (frontmatter wikilinks converted: %s)',
     async (shouldConvertFrontmatterWikilinksToMarkdown, expectedValue, expectedLink) => {
       // Issue #46 follow-up: with Source mode off, the Properties panel's own suggester committed `[[target with space]]`
       // whatever the settings said.

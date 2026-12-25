@@ -9,7 +9,7 @@
  * - the `Save current file` command, through the automatic conversion's probe.
  *
  * The leading dot is the plugin's `shouldUseLeadingDotForRelativePaths` setting, so a shortened link stays
- * visibly relative rather than becoming the bare `[[delta]]` of the shortest-path style.
+ * visibly relative rather than becoming the bare `[[delta]]` of the shortest-path format.
  *
  * It is named `*.desktop.integration.test.ts` so it runs only in the desktop integration project.
  */
@@ -126,7 +126,7 @@ async function runScenario(params: RunScenarioParams): Promise<string> {
 
       await (settingTab as TestableSettingsTab).pluginSettingsComponent.editAndSave((settings) => {
         settings.linkConversionMode = mode;
-        // Each link keeps its own style, so the wikilink and the Markdown link are both asserted on their path alone.
+        // Each link keeps its own syntax, so the wikilink and the Markdown link are both asserted on their path alone.
         settings.linkStyleMode = linkStyleMode;
         settings.shouldUseAngleBrackets = true;
         // Pinned, because the shortened links are asserted with their dot and an earlier suite may have switched it off.

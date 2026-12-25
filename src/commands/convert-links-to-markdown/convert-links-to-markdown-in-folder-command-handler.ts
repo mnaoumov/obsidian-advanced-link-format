@@ -11,7 +11,7 @@ interface ConvertLinksToMarkdownInFolderCommandHandlerConstructorParams {
 }
 
 /**
- * Converts links in the current folder, forcing the markdown style for this one run.
+ * Converts links in the current folder, forcing the markdown syntax for this one run.
  *
  * Palette-only, for the reason given on {@link ConvertLinksToMarkdownInFileCommandHandler}.
  */
@@ -38,7 +38,7 @@ export class ConvertLinksToMarkdownInFolderCommandHandler extends FolderCommandH
     const notes = await this.linkConverter.previewConversionInFolder({
       commandName: 'Convert links to Markdown',
       folder,
-      shouldForceMarkdownLinkStyle: true,
+      shouldForceMarkdownLinkSyntax: true,
       shouldResolveUnresolvedLinks: true
     });
     if (!notes) {
@@ -50,7 +50,7 @@ export class ConvertLinksToMarkdownInFolderCommandHandler extends FolderCommandH
         await this.linkConverter.convertLinksInFolder({
           folder,
           notes,
-          shouldForceMarkdownLinkStyle: true,
+          shouldForceMarkdownLinkSyntax: true,
           shouldResolveUnresolvedLinks: true
         });
       },

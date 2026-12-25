@@ -83,7 +83,7 @@ describe('ConvertLinksToMarkdownInSelectionCommandHandler', () => {
         endOffset: TO_OFFSET,
         startOffset: FROM_OFFSET
       },
-      shouldForceMarkdownLinkStyle: true,
+      shouldForceMarkdownLinkSyntax: true,
       shouldPromptForExcludedFile: true,
       shouldResolveUnresolvedLinks: true
     });

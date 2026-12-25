@@ -43,7 +43,7 @@ import {
 import type { LinkConverter } from '../conversion/link-converter.ts';
 import type { PluginSettingsComponent } from '../settings/plugin-settings-component.ts';
 
-import { getLinkStyleForReference } from '../conversion/frontmatter-wikilink-style.ts';
+import { getLinkSyntaxForReference } from '../conversion/frontmatter-wikilink-syntax.ts';
 import { getLinkTargetExclusionPredicate } from '../conversion/link-target-exclusion.ts';
 import { toGitHubHeadingAnchorLink } from '../github-heading-anchors/github-heading-anchor-link.ts';
 import { GenerateMarkdownLinkPatchComponent } from '../link-generation/generate-markdown-link-extended-impl.ts';
@@ -128,14 +128,14 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
       new GenerateMarkdownLinkDefaultParamsComponent({
         getDefaultParams: (): Partial<GenerateMarkdownLinkParams> => {
           const settings = this.pluginSettingsComponent.settings;
-          // `removeUndefinedProperties`, because outside the forced modes `linkStyle` and `linkPathStyle`
+          // `removeUndefinedProperties`, because outside the forced modes `linkSyntax` and `linkPathFormat`
           // are absent (their `null` mapped to `undefined`) and these params are merged with `Object.assign`:
-          // leaving a key in place would clobber a style another plugin's default-params function had set, instead of standing aside
+          // leaving a key in place would clobber a syntax another plugin's default-params function had set, instead of standing aside
           // for it.
           return removeUndefinedProperties(normalizeOptionalProperties<Partial<GenerateMarkdownLinkParams>>({
             isEmptyEmbedAliasAllowed: settings.shouldAllowEmptyEmbedAlias,
-            linkPathStyle: settings.getGeneratedLinkPathStyle() ?? undefined,
-            linkStyle: settings.getGeneratedLinkStyle() ?? undefined,
+            linkPathFormat: settings.getGeneratedLinkPathFormat() ?? undefined,
+            linkSyntax: settings.getGeneratedLinkSyntax() ?? undefined,
             shouldIncludeAttachmentExtensionToEmbedAlias: settings.shouldIncludeAttachmentExtensionToEmbedAlias,
             shouldUseAngleBrackets: settings.shouldUseAngleBrackets,
             shouldUseLeadingDotForRelativePaths: settings.shouldUseLeadingDotForRelativePaths,
@@ -286,9 +286,9 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
       const links = getReferences({ cache });
       const settings = this.pluginSettingsComponent.settings;
       // The same path params `LinkConverter` writes with. A probe that asked for less would answer "no
-      // change needed" for a link the converter would have rewritten — a forced relative style with the
+      // change needed" for a link the converter would have rewritten — a forced relative format with the
       // leading dot on being exactly that case — and the automatic modes would then never fire.
-      const linkPathStyleParams = settings.buildLinkPathStyleParams(settings.getLinkPathStyle());
+      const linkPathFormatParams = settings.buildLinkPathFormatParams(settings.getLinkPathFormat());
       // A link inside a heading, or one whose target `excludeLinkTargetPaths` matches, is skipped exactly as
       // `LinkConverter` skips it. A probe that counted it would report a change the converter then declines,
       // and re-run a no-op conversion on every save.
@@ -300,8 +300,8 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
 
         const convertedLink = convertLink(normalizeOptionalProperties<ConvertLinkParams>({
           app: this.app,
-          linkStyle: getLinkStyleForReference({
-            linkStyle: settings.getLinkStyle(),
+          linkSyntax: getLinkSyntaxForReference({
+            linkSyntax: settings.getLinkSyntax(),
             reference: link,
             shouldConvertFrontmatterWikilinksToMarkdown: settings.shouldConvertFrontmatterWikilinksToMarkdown
           }),
@@ -309,9 +309,9 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
           reference: link,
           // As `LinkConverter` passes it: an existing link keeps its text, so the title-property default stays out.
           titleProperty: '',
-          ...linkPathStyleParams
+          ...linkPathFormatParams
         }));
-        // The heading-anchor pass LinkConverter runs after the style pass, applied to that pass's answer.
+        // The heading-anchor pass LinkConverter runs after the syntax pass, applied to that pass's answer.
         const expectedLink = settings.shouldUseGitHubHeadingAnchors
           ? toGitHubHeadingAnchorLink({
             app: this.app,

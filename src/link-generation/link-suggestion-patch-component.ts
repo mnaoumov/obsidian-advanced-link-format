@@ -16,8 +16,8 @@ import {
 import {
   generateMarkdownLink,
   hasWikilinkSyntax,
-  LinkPathStyle,
-  LinkStyle
+  LinkPathFormat,
+  LinkSyntax
 } from '@mnaoumov/obsidian-lib/link';
 import { parseLink } from '@mnaoumov/obsidian-lib/parse-link';
 import { normalizeOptionalProperties } from '@mnaoumov/typescript-lib/object-utils';
@@ -140,7 +140,7 @@ interface RewritePropertyValueLinkParams {
  *
  * Obsidian's link suggester builds the link text itself in `selectSuggestion` (`[text](encoded%20path)` or
  * `[[path|alias]]`) and never calls `fileManager.generateMarkdownLink`, so the settings that shape a generated link
- * (angle brackets, the leading dot or slash, the forced link style and path style, `GitHub` heading anchors) never
+ * (angle brackets, the leading dot or slash, the forced link syntax and path format, `GitHub` heading anchors) never
  * reached it. The suggester's insertion is one editor transaction with the origin `input.autocomplete`; for the
  * duration of `selectSuggestion` this component intercepts exactly that transaction and replaces the link it inserts
  * with one generated from the same target, subpath and caption.
@@ -152,11 +152,11 @@ interface RewritePropertyValueLinkParams {
  * A link to a note that does not exist yet is generated for the path core would create that note at when the link is
  * followed ({@link getNewNotePath}), always as that note's VAULT path, so `[[new note` + `Enter` in `folder/source.md`
  * writes `[](</folder/new note.md>)` (the leading slash is `shouldUseLeadingSlashForAbsolutePaths`) rather than core's
- * `[](new%20note)`. The configured path style is not applied to
+ * `[](new%20note)`. The configured path format is not applied to
  * it: core 1.15.1's `WorkspaceLeaf.openLinkText` resolves `./` and `../` only for a note that exists, and for a
  * missing one creates the note from the link path as written, from the vault root, so a relative link to a missing
  * note creates nothing (`./x.md`) or fails (`../x.md`, "outside the vault"). The vault path is the one form every
- * path style can follow; once the note exists, link conversion writes the link in the configured style.
+ * path format can follow; once the note exists, link conversion writes the link in the configured format.
  */
 export class LinkSuggestionPatchComponent extends MonkeyAroundComponent {
   private readonly app: App;
@@ -276,7 +276,7 @@ export function getAutocompleteFrontmatterContext(params: GetAutocompleteFrontma
 
 /**
  * The path of the note Obsidian creates when a link to a note that does not exist yet is followed, so a link the
- * suggester inserts for such a note can be generated in the configured style too.
+ * suggester inserts for such a note can be generated in the configured format too.
  *
  * It mirrors core's `Workspace.openLinkText` and `FileManager.createNewMarkdownFileFromLinktext`: a link path with a
  * folder separator names a path from the vault root, any other one is placed in the folder the new-note location
@@ -348,7 +348,7 @@ export function rewriteAutocompleteTransaction(params: RewriteAutocompleteTransa
 
 /**
  * Rewrites the link the Properties panel's value suggester commits as a property value (issue #46 follow-up), the way
- * the `[[` autocomplete writes a link in the frontmatter in Source mode: a wikilink in the configured path style, or,
+ * the `[[` autocomplete writes a link in the frontmatter in Source mode: a wikilink in the configured path format, or,
  * with `shouldConvertFrontmatterWikilinksToMarkdown` on, a markdown link. The panel serializes the value to YAML
  * itself, so no quoting is added.
  *
@@ -375,7 +375,7 @@ export function rewritePropertyValueLink(params: RewritePropertyValueLinkParams)
 }
 
 /**
- * Generates the link that replaces the one the suggester inserted, in the configured style.
+ * Generates the link that replaces the one the suggester inserted, in the configured format.
  *
  * @param params - The inserted link's parts and how to write it.
  * @returns The link text.
@@ -395,8 +395,8 @@ function generateAutocompleteLink(params: GenerateAutocompleteLinkParams): strin
     app,
     isEmbed: false,
     isNonExistingFileAllowed: targetFile ? undefined : true,
-    linkPathStyle: targetFile ? undefined : LinkPathStyle.AbsolutePathInVault,
-    linkStyle: params.isWikilinkForced ? LinkStyle.Wikilink : undefined,
+    linkPathFormat: targetFile ? undefined : LinkPathFormat.AbsolutePathInVault,
+    linkSyntax: params.isWikilinkForced ? LinkSyntax.Wikilink : undefined,
     sourcePathOrFile: params.sourcePath,
     subpath: params.subpath,
     targetPathOrFile
@@ -481,7 +481,7 @@ function rewriteAutocompleteChange(params: RewriteAutocompleteChangeParams): nul
     alias: parseLinkResult.alias,
     app,
     // A link in the frontmatter is a wikilink, whatever core inserted (with `Use [[Wikilinks]]` off it inserts a
-    // markdown link), because Bases reads a markdown link in a property as text; see `getLinkStyleForReference`.
+    // markdown link), because Bases reads a markdown link in a property as text; see `getLinkSyntaxForReference`.
     isWikilinkForced: frontmatter !== null && !frontmatter.shouldConvertFrontmatterWikilinksToMarkdown,
     isWikilinkInserted: parseLinkResult.isWikilink,
     shouldUseGitHubHeadingAnchors: params.shouldUseGitHubHeadingAnchors,
