@@ -11,7 +11,7 @@
  * collect it and the same flow is verified on each.
  */
 
-import type { SettingTab } from 'obsidian';
+import type { PluginSettingTab } from 'obsidian';
 
 import { evalInObsidian } from 'obsidian-integration-testing';
 import { getTemporaryVault } from 'obsidian-integration-testing/vitest-global-setup-plugin';
@@ -36,7 +36,7 @@ interface TestableSettingsComponent {
 /**
  * The plugin's settings tab, exposing its settings component.
  */
-interface TestableSettingsTab extends SettingTab {
+interface TestableSettingsTab extends PluginSettingTab {
   readonly pluginSettingsComponent: TestableSettingsComponent;
 }
 

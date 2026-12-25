@@ -20,7 +20,7 @@
 
 import type {
   MarkdownView,
-  SettingTab
+  PluginSettingTab
 } from 'obsidian';
 
 import {
@@ -51,7 +51,7 @@ interface TestableSettingsComponent {
 /**
  * The plugin's settings tab, exposing its settings component.
  */
-interface TestableSettingsTab extends SettingTab {
+interface TestableSettingsTab extends PluginSettingTab {
   readonly pluginSettingsComponent: TestableSettingsComponent;
 }
 

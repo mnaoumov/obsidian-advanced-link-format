@@ -167,10 +167,9 @@ async function blurFocusedField(): Promise<void> {
     async callback() {
       const SETTLE_DELAY_IN_MILLISECONDS = 300;
 
-      const focusedEl = activeDocument.activeElement;
-      if (focusedEl?.instanceOf(HTMLElement)) {
-        focusedEl.blur();
-      }
+      // Every element that can hold the focus has `blur()`.
+      const focusedEl = activeDocument.activeElement as HTMLElement | null;
+      focusedEl?.blur();
 
       await sleep(SETTLE_DELAY_IN_MILLISECONDS);
     },
