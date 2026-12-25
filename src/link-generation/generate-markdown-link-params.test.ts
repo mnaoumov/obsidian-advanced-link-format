@@ -15,8 +15,8 @@ import {
 
 import type {
   GenerateMarkdownLinkExtendedOptions,
-  LinkPathStyle,
-  LinkStyle
+  LinkPathFormat,
+  LinkSyntax
 } from '../../api.d.ts';
 
 import { toGenerateMarkdownLinkParams } from './generate-markdown-link-params.ts';
@@ -28,7 +28,7 @@ describe('toGenerateMarkdownLinkParams', () => {
     app = App.createConfigured__().asOriginalType__();
   });
 
-  it('should pass options without a style through unchanged, adding the app', () => {
+  it('should pass options without a syntax or a path format through unchanged, adding the app', () => {
     const options: GenerateMarkdownLinkExtendedOptions = {
       alias: 'alias',
       sourcePathOrFile: 'source.md',
@@ -43,25 +43,25 @@ describe('toGenerateMarkdownLinkParams', () => {
     });
   });
 
-  it.each(Object.values(LibraryLinkSyntax))('should translate the link style %s to the library enum', (linkStyle) => {
+  it.each(Object.values(LibraryLinkSyntax))('should translate the link syntax %s to the library enum', (linkSyntax) => {
     const params = toGenerateMarkdownLinkParams(app, {
-      linkStyle: castTo<LinkStyle>(linkStyle),
+      linkSyntax: castTo<LinkSyntax>(linkSyntax),
       sourcePathOrFile: 'source.md',
       targetPathOrFile: 'target.md'
     });
 
-    expect(params.linkSyntax).toBe(linkStyle);
+    expect(params.linkSyntax).toBe(linkSyntax);
     expect(params.linkPathFormat).toBeUndefined();
   });
 
-  it.each(Object.values(LibraryLinkPathFormat))('should translate the link path style %s to the library enum', (linkPathStyle) => {
+  it.each(Object.values(LibraryLinkPathFormat))('should translate the link path format %s to the library enum', (linkPathFormat) => {
     const params = toGenerateMarkdownLinkParams(app, {
-      linkPathStyle: castTo<LinkPathStyle>(linkPathStyle),
+      linkPathFormat: castTo<LinkPathFormat>(linkPathFormat),
       sourcePathOrFile: 'source.md',
       targetPathOrFile: 'target.md'
     });
 
-    expect(params.linkPathFormat).toBe(linkPathStyle);
+    expect(params.linkPathFormat).toBe(linkPathFormat);
     expect(params.linkSyntax).toBeUndefined();
   });
 });

@@ -1,6 +1,6 @@
 # Plugin API
 
-`Advanced Link Format` publishes an API through the [`@mnaoumov/obsidian-lib`](https://www.npmjs.com/package/@mnaoumov/obsidian-lib) plugin registry, under the plugin id `better-markdown-links` at contract version **1.0.0**. Its one method, `generateMarkdownLinkExtended()`, takes the full set of options this plugin generates links with. It is there for a plugin that wants to write the same readable, unambiguous links without re-implementing them.
+`Advanced Link Format` publishes an API through the [`@mnaoumov/obsidian-lib`](https://www.npmjs.com/package/@mnaoumov/obsidian-lib) plugin registry, under the plugin id `better-markdown-links` at contract version **2.0.0**. Its one method, `generateMarkdownLinkExtended()`, takes the full set of options this plugin generates links with. It is there for a plugin that wants to write the same readable, unambiguous links without re-implementing them.
 
 ## Types
 
@@ -24,7 +24,7 @@ import type { BetterMarkdownLinksApi } from './api.d.ts';
 import { BETTER_MARKDOWN_LINKS_API_CONTRACT } from './api-contract.ts';
 
 const ref = watchPluginApi<BetterMarkdownLinksApi>({
-  apiVersionRange: '^1',
+  apiVersionRange: '^2',
   app: this.app,
   component: this,
   contract: BETTER_MARKDOWN_LINKS_API_CONTRACT,
@@ -39,7 +39,18 @@ const link = ref.value?.generateMarkdownLinkExtended({ sourcePathOrFile, targetP
 
 ## Versioning
 
-The contract version does not follow the plugin version: ask for `'^1'`, and every plugin release that changes nothing you depend on keeps working. An addition to the API is a minor bump of the contract; a removal or a changed meaning is a major one.
+The contract version does not follow the plugin version: ask for `'^2'`, and every plugin release that changes nothing you depend on keeps working. An addition to the API is a minor bump of the contract; a removal or a changed meaning is a major one.
+
+### Moving from `1.0.0` to `2.0.0`
+
+Contract **2.0.0** renames two options and their enums. The values did not change, and the old names are gone, so a consumer asking for `'^1'` finds no API and takes its fallback.
+
+| 1.0.0 | 2.0.0 |
+| --- | --- |
+| `linkStyle`, `LinkStyle` | `linkSyntax`, `LinkSyntax` |
+| `linkPathStyle`, `LinkPathStyle` | `linkPathFormat`, `LinkPathFormat` |
+
+To move over, copy `api.d.ts` and `api-contract.ts` again, rename the options you pass, and ask for `'^2'`.
 
 ## The patched `generateMarkdownLink()`
 
@@ -47,4 +58,4 @@ While this plugin is enabled, [`app.fileManager.generateMarkdownLink()`](https:/
 
 ## Moving over from `extended()`
 
-**Before 6.0.0** the extended function was a member hung off that call, `app.fileManager.generateMarkdownLink.extended()`. 6.0.0 removed that member. `generateMarkdownLinkExtended()` takes exactly the options `extended()` took, so moving over only changes how you find the function.
+**Before 6.0.0** the extended function was a member hung off that call, `app.fileManager.generateMarkdownLink.extended()`. 6.0.0 removed that member. `generateMarkdownLinkExtended()` takes the options `extended()` took, apart from the two renamed in contract 2.0.0 above, so moving over mostly changes how you find the function.

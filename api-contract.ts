@@ -40,8 +40,8 @@ import {
 import type {
   BetterMarkdownLinksApi,
   GenerateMarkdownLinkExtendedOptions,
-  LinkPathStyle,
-  LinkStyle
+  LinkPathFormat,
+  LinkSyntax
 } from './api.d.ts';
 
 /**
@@ -53,10 +53,10 @@ export type BetterMarkdownLinksApiContract = TypedApiContract<BetterMarkdownLink
 const { createArgumentsSchema, createTypeGuardSchema } = createApiContractSchemaBuilders('better-markdown-links');
 
 /**
- * The values of {@link LinkPathStyle}, spelled out because `api.d.ts` declares the enum without a runtime
+ * The values of {@link LinkPathFormat}, spelled out because `api.d.ts` declares the enum without a runtime
  * object. Keyed by the enum's own values, so adding or dropping a member there refuses to compile here.
  */
-const isLinkPathStyle = literalTypeGuard<LinkPathStyle>({
+const isLinkPathFormat = literalTypeGuard<LinkPathFormat>({
   AbsolutePathInVault: true,
   ObsidianSettingsDefault: true,
   RelativePathToTheSource: true,
@@ -64,9 +64,9 @@ const isLinkPathStyle = literalTypeGuard<LinkPathStyle>({
 });
 
 /**
- * The values of {@link LinkStyle}, spelled out for the same reason as {@link isLinkPathStyle}.
+ * The values of {@link LinkSyntax}, spelled out for the same reason as {@link isLinkPathFormat}.
  */
-const isLinkStyle = literalTypeGuard<LinkStyle>({
+const isLinkSyntax = literalTypeGuard<LinkSyntax>({
   Markdown: true,
   ObsidianSettingsDefault: true,
   PreserveExisting: true,
@@ -84,8 +84,8 @@ const OPTION_GUARDS: PropertyTypeGuards<GenerateMarkdownLinkExtendedOptions> = {
   isEmptyEmbedAliasAllowed: isBoolean,
   isNonExistingFileAllowed: isBoolean,
   isSingleSubpathAllowed: isBoolean,
-  linkPathStyle: isLinkPathStyle,
-  linkStyle: isLinkStyle,
+  linkPathFormat: isLinkPathFormat,
+  linkSyntax: isLinkSyntax,
   originalLink: isString,
   shouldEscapeAlias: isBoolean,
   shouldIncludeAttachmentExtensionToEmbedAlias: isBoolean,
@@ -109,8 +109,8 @@ const isGenerateMarkdownLinkExtendedOptions = objectTypeGuard<GenerateMarkdownLi
     isEmptyEmbedAliasAllowed: true,
     isNonExistingFileAllowed: true,
     isSingleSubpathAllowed: true,
-    linkPathStyle: true,
-    linkStyle: true,
+    linkPathFormat: true,
+    linkSyntax: true,
     originalLink: true,
     shouldEscapeAlias: true,
     shouldIncludeAttachmentExtensionToEmbedAlias: true,
