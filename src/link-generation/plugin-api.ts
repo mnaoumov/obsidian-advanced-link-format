@@ -19,10 +19,11 @@ import { BETTER_MARKDOWN_LINKS_API_CONTRACT } from '../../api-contract.ts';
 export const PLUGIN_API_CONTRACT: ApiContract = BETTER_MARKDOWN_LINKS_API_CONTRACT;
 
 /**
- * The version of the contract above — independent of the plugin's own version, so a consumer asks for `'^1'` and keeps working
+ * The version of the contract above — independent of the plugin's own version, so a consumer asks for `'^2'` and keeps working
  * across releases that change nothing it depends on.
  *
  * `1.0.0` was published in plugin version 6.0.0, replacing the `generateMarkdownLink.extended` member the plugin used to hang off
- * Obsidian's own call.
+ * Obsidian's own call. `2.0.0` renamed the options `linkStyle` and `linkPathStyle` to `linkSyntax` and `linkPathFormat`, with their
+ * enums; the values did not change.
  */
-export const PLUGIN_API_VERSION = '1.0.0';
+export const PLUGIN_API_VERSION = '2.0.0';

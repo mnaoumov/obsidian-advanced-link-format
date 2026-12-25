@@ -8,11 +8,11 @@
  * repository at all.
  *
  * {@link BetterMarkdownLinksApi} is published through the `@mnaoumov/obsidian-lib` plugin registry under the plugin id
- * `better-markdown-links`, at contract version **1.0.0**. A consumer built on `@mnaoumov/obsidian-lib` watches it:
+ * `better-markdown-links`, at contract version **2.0.0**. A consumer built on `@mnaoumov/obsidian-lib` watches it:
  *
  * ```ts
  * const ref = watchPluginApi<BetterMarkdownLinksApi>({
- *   apiVersionRange: '^1',
+ *   apiVersionRange: '^2',
  *   app: this.app,
  *   component: this,
  *   pluginId: 'better-markdown-links'
@@ -22,14 +22,14 @@
  *   ?? this.app.fileManager.generateMarkdownLink(targetFile, sourcePath);
  * ```
  *
- * The contract version is independent of the plugin version: a consumer asks for `'^1'` and keeps working across every plugin
+ * The contract version is independent of the plugin version: a consumer asks for `'^2'` and keeps working across every plugin
  * release that changes nothing it depends on.
  *
  * ## What it replaced
  *
  * Before **6.0.0** the same function was hung off Obsidian's own call, as `app.fileManager.generateMarkdownLink.extended`. That
- * member is gone. {@link BetterMarkdownLinksApi.generateMarkdownLinkExtended} takes exactly the options it took, so only the lookup
- * changes. `app.fileManager.generateMarkdownLink()` itself is still patched while this plugin is enabled, and still keeps its
+ * member is gone. {@link BetterMarkdownLinksApi.generateMarkdownLinkExtended} takes the options it took, two of them renamed in
+ * contract 2.0.0: `linkStyle` is `linkSyntax`, and `linkPathStyle` is `linkPathFormat`. `app.fileManager.generateMarkdownLink()` itself is still patched while this plugin is enabled, and still keeps its
  * built-in signature.
  */
 
@@ -51,7 +51,7 @@ export interface BetterMarkdownLinksApi {
   generateMarkdownLinkExtended(options: GenerateMarkdownLinkExtendedOptions): string;
 }
 
-export enum LinkPathStyle {
+export enum LinkPathFormat {
   AbsolutePathInVault = 'AbsolutePathInVault',
 
   ObsidianSettingsDefault = 'ObsidianSettingsDefault',
@@ -61,7 +61,7 @@ export enum LinkPathStyle {
   ShortestPathWhenPossible = 'ShortestPathWhenPossible'
 }
 
-export enum LinkStyle {
+export enum LinkSyntax {
   Markdown = 'Markdown',
 
   ObsidianSettingsDefault = 'ObsidianSettingsDefault',
@@ -82,9 +82,9 @@ export interface GenerateMarkdownLinkExtendedOptions {
 
   readonly isSingleSubpathAllowed?: boolean;
 
-  readonly linkPathStyle?: LinkPathStyle;
+  readonly linkPathFormat?: LinkPathFormat;
 
-  readonly linkStyle?: LinkStyle;
+  readonly linkSyntax?: LinkSyntax;
 
   readonly originalLink?: string;
 

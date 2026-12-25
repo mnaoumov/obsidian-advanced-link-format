@@ -3,7 +3,7 @@
  *
  * Maps the published options of `api.d.ts` onto the library's `generateMarkdownLink` params.
  *
- * `api.d.ts` declares its own `LinkStyle` and `LinkPathStyle` enums, so a consumer copying it needs nothing but `obsidian`.
+ * `api.d.ts` declares its own `LinkSyntax` and `LinkPathFormat` enums, so a consumer copying it needs nothing but `obsidian`.
  * They carry the same values as the library's enums, but they are different enums, so each value is looked up here rather
  * than cast. The tables are keyed by the published values, so a member added to either published enum refuses to compile
  * until it is mapped.
@@ -19,8 +19,8 @@ import {
 
 import type {
   GenerateMarkdownLinkExtendedOptions,
-  LinkPathStyle,
-  LinkStyle
+  LinkPathFormat,
+  LinkSyntax
 } from '../../api.d.ts';
 
 /**
@@ -28,14 +28,14 @@ import type {
  */
 type ToGenerateMarkdownLinkParamsOptions = GenerateMarkdownLinkExtendedOptions;
 
-const LINK_PATH_STYLES: Readonly<Record<`${LinkPathStyle}`, LibraryLinkPathFormat>> = {
+const LINK_PATH_FORMATS: Readonly<Record<`${LinkPathFormat}`, LibraryLinkPathFormat>> = {
   AbsolutePathInVault: LibraryLinkPathFormat.AbsolutePathInVault,
   ObsidianSettingsDefault: LibraryLinkPathFormat.ObsidianSettingsDefault,
   RelativePathToTheSource: LibraryLinkPathFormat.RelativePathToTheSource,
   ShortestPathWhenPossible: LibraryLinkPathFormat.ShortestPathWhenPossible
 };
 
-const LINK_STYLES: Readonly<Record<`${LinkStyle}`, LibraryLinkSyntax>> = {
+const LINK_SYNTAXES: Readonly<Record<`${LinkSyntax}`, LibraryLinkSyntax>> = {
   Markdown: LibraryLinkSyntax.Markdown,
   ObsidianSettingsDefault: LibraryLinkSyntax.ObsidianSettingsDefault,
   PreserveExisting: LibraryLinkSyntax.PreserveExisting,
@@ -51,15 +51,15 @@ const LINK_STYLES: Readonly<Record<`${LinkStyle}`, LibraryLinkSyntax>> = {
  */
 export function toGenerateMarkdownLinkParams(app: App, options: ToGenerateMarkdownLinkParamsOptions): GenerateMarkdownLinkParams {
   const {
-    linkPathStyle,
-    linkStyle,
+    linkPathFormat,
+    linkSyntax,
     ...rest
   } = options;
 
   return {
     app,
     ...rest,
-    ...(linkPathStyle !== undefined && { linkPathFormat: LINK_PATH_STYLES[linkPathStyle] }),
-    ...(linkStyle !== undefined && { linkSyntax: LINK_STYLES[linkStyle] })
+    ...(linkPathFormat !== undefined && { linkPathFormat: LINK_PATH_FORMATS[linkPathFormat] }),
+    ...(linkSyntax !== undefined && { linkSyntax: LINK_SYNTAXES[linkSyntax] })
   };
 }
