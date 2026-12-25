@@ -16,7 +16,7 @@
 
 import type {
   MarkdownView,
-  SettingTab,
+  PluginSettingTab,
   TFile
 } from 'obsidian';
 
@@ -44,7 +44,7 @@ interface TestableSettingsComponent {
 /**
  * The plugin's settings tab, exposing its settings component.
  */
-interface TestableSettingsTab extends SettingTab {
+interface TestableSettingsTab extends PluginSettingTab {
   readonly pluginSettingsComponent: TestableSettingsComponent;
 }
 
