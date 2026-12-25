@@ -50,7 +50,7 @@ More: [Relative links](https://mnaoumov.dev/obsidian-advanced-link-format/guides
 
 ### Convert links
 
-Convert the links already in a selection, a note, a folder or the whole vault, on command or automatically as you save. A folder or vault run shows every line it would rewrite before it writes anything, and in a vault kept in `git` it becomes one commit you can undo. The same commands can force Markdown links or a path style whatever Obsidian's own settings say, resolve links by alias or create the missing notes, leave chosen links alone, and strip the `!` off embeds so an embedded note or image becomes a plain link.
+Convert the links already in a selection, a note, a folder or the whole vault, on command or automatically as you save. A folder or vault run shows every line it would rewrite before it writes anything, and in a vault kept in `git` it becomes one commit you can undo. The same commands can force Markdown links or a path format whatever Obsidian's own settings say, resolve links by alias or create the missing notes, leave chosen links alone, and strip the `!` off embeds so an embedded note or image becomes a plain link.
 
 <!-- markdownlint-disable MD033 -->
 
@@ -90,20 +90,20 @@ More: [Link titles](https://mnaoumov.dev/obsidian-advanced-link-format/guides/li
 | Plugin | Features | How `Advanced Link Format` differs |
 | --- | --- | --- |
 | [`Alias Linker`](https://community.obsidian.md/plugins/alias-linker) | Resolves bare alias links without edits; nearest-note tie-breaking | Alternative alias handling: explicit rewrite to a unique target |
-| [`Better Relative Wikilinks`](https://community.obsidian.md/plugins/better-relative-wikilinks) | Relative wikilinks only for ambiguous names | Alternative path policy: one style for all links, including Markdown |
-| [`Embed Link Converter`](https://community.obsidian.md/plugins/embed-link-converter) | Image-embed syntax conversion; preview and backups; paths unchanged | Overlaps on conversion; all link paths/styles; demotes embeds to links rather than changing embed syntax |
+| [`Better Relative Wikilinks`](https://community.obsidian.md/plugins/better-relative-wikilinks) | Relative wikilinks only for ambiguous names | Alternative path policy: one format for all links, including Markdown |
+| [`Embed Link Converter`](https://community.obsidian.md/plugins/embed-link-converter) | Image-embed syntax conversion; preview and backups; paths unchanged | Overlaps on conversion; all path formats, both link syntaxes; demotes embeds to links rather than changing embed syntax |
 | [`Link Converter`](https://community.obsidian.md/plugins/obsidian-link-converter) | Converts wikilink/Markdown syntax and relative, absolute or shortest paths | Broader conversion: selections/folders, angle brackets, leading `./` and automatic save-time conversion |
 | [`Link Formatter`](https://community.obsidian.md/plugins/link-formatter) | Formats a block of pasted links into a clean Markdown list | Different subject: the paths and syntax of links to notes and files, not lists of web links |
 | [`Logseq Style Alias`](https://community.obsidian.md/plugins/logseq-style-alias) | Resolves bare alias links without edits; empty-note cleanup | Alternative alias handling: explicit rewrites; optional note creation |
 | [`Markdown Heading Links`](https://community.obsidian.md/plugins/markdown-heading-links) | `GitHub`-style heading slugs in Markdown links: hover previews, navigation, `#` autocomplete in a link destination; copy-slug buttons and commands | Covers part of the same goal: writes and resolves the same slugs for every generated or converted link, behind a setting |
 | [`Markdown Link Space Encoder`](https://community.obsidian.md/plugins/markdown-link-space-encoder) | Encodes selected spaces as `%20` | Alternative space handling: angle-bracketed paths; spaces preserved |
 | [`Missing Link File Creator`](https://community.obsidian.md/plugins/missing-link-file-creator) | Creates notes for unresolved wikilinks in a note, selection or folder; aliases to properties; per-name folder and template rules | Overlaps on creating missing notes, which here is an opt-in step of link conversion; adds alias resolution; no templates or rules |
-| [`Pointificate Links`](https://community.obsidian.md/plugins/pointificate-links) | Decodes `%20`-encoded Markdown link paths into angle brackets, as they are inserted or by a command on the note | Same goal for angle brackets; adds the other path and link styles, selection, folder and vault scopes |
+| [`Pointificate Links`](https://community.obsidian.md/plugins/pointificate-links) | Decodes `%20`-encoded Markdown link paths into angle brackets, as they are inserted or by a command on the note | Same goal for angle brackets; adds the other path formats and link syntax, selection, folder and vault scopes |
 | [`Smart Link Formatter`](https://community.obsidian.md/plugins/smart-link-formatter) | Fetches page titles for pasted web links | Different subject: rewrites links to notes and files in the vault; fetches nothing from the web |
 | [`Unresolved Link Helper`](https://community.obsidian.md/plugins/unresolved-link-helper) | Following an unresolved link asks for a title and folder, creates the note with the link text as an alias, rewrites the link | Alternative unresolved-link handling: resolves via existing aliases or creates the note during conversion, with no dialog |
-| [`Update Relative Links`](https://community.obsidian.md/plugins/update-relative-links) | Repairs relative Markdown paths on moves; converts paths to relative | Overlaps on paths; other path styles and angle brackets; delegates move handling |
+| [`Update Relative Links`](https://community.obsidian.md/plugins/update-relative-links) | Repairs relative Markdown paths on moves; converts paths to relative | Overlaps on paths; other path formats and angle brackets; delegates move handling |
 | [`Wikilink Helper`](https://community.obsidian.md/plugins/wikilink-helper) | Fills wikilink display text on `\|`; normalizes wikilink case to the file's real name on save or by command | Overlaps on save-time normalization: link paths regenerated from the resolved file; no display-text insertion |
-| [`Wikilinks to MDLinks`](https://community.obsidian.md/plugins/wikilinks-to-mdlinks-obsidian) | Toggles the link under the cursor between wikilink and Markdown | Broader conversion scope: a selection, note, folder or vault to one style |
+| [`Wikilinks to MDLinks`](https://community.obsidian.md/plugins/wikilinks-to-mdlinks-obsidian) | Toggles the link under the cursor between wikilink and Markdown | Broader conversion scope: a selection, note, folder or vault to one syntax |
 
 Last searched for similar plugins on 2026-11-23.
 

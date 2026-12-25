@@ -5,7 +5,8 @@ import { PluginSettingsComponentBase } from '@mnaoumov/obsidian-lib/components/p
 import { pathsValidator } from '@mnaoumov/obsidian-lib/path-settings';
 
 import { LinkConversionMode } from './link-conversion-mode.ts';
-import { LinkStyleMode } from './link-style-mode.ts';
+import { LinkPathFormatMode } from './link-path-format-mode.ts';
+import { LinkSyntaxMode } from './link-syntax-mode.ts';
 import { PluginSettings } from './plugin-settings.ts';
 
 interface PluginSettingsComponentConstructorParams {
@@ -18,6 +19,11 @@ class LegacySettings {
   public automaticallyConvertNewLinks = true;
   public automaticallyUpdateLinksOnRenameOrMove = true;
   public includeAttachmentExtensionToEmbedAlias = false;
+
+  // Renamed to `linkPathFormatMode` and `linkSyntaxMode`. The values did not change.
+  public linkPathStyleMode = LinkPathFormatMode.ObsidianSettingsDefault;
+  public linkStyleMode = LinkSyntaxMode.ObsidianSettingsDefault;
+
   public shouldAutomaticallyConvertNewLinks = true;
 
   // Owned by `Advanced Rename and Delete Handler` since 5.0.0. The converter is what keeps the user's value:
@@ -25,7 +31,7 @@ class LegacySettings {
   // dropped would otherwise strip it from `data.json` before it could ever be offered.
   public shouldAutomaticallyUpdateLinksOnRenameOrMove = true;
 
-  // Replaced by `linkStyleMode`, which has a third value (force markdown) the boolean could not express.
+  // Replaced by `linkSyntaxMode`, which has a third value (force markdown) the boolean could not express.
   public shouldPreserveExistingLinkStyle = false;
 
   public shouldUseLeadingDot = true;
@@ -72,9 +78,18 @@ export class PluginSettingsComponent extends PluginSettingsComponentBase<PluginS
       // deleted from it once this runs. Without the guard, the next load would read the missing key as
       // `false` and reset a user who has since picked `Markdown`.
       if (legacySettings.shouldPreserveExistingLinkStyle !== undefined) {
-        legacySettings.linkStyleMode = legacySettings.shouldPreserveExistingLinkStyle
-          ? LinkStyleMode.PreserveExisting
-          : LinkStyleMode.ObsidianSettingsDefault;
+        legacySettings.linkSyntaxMode = legacySettings.shouldPreserveExistingLinkStyle
+          ? LinkSyntaxMode.PreserveExisting
+          : LinkSyntaxMode.ObsidianSettingsDefault;
+      }
+
+      // After the block above, whose key is older: where a file holds both, the later choice wins.
+      if (legacySettings.linkStyleMode !== undefined) {
+        legacySettings.linkSyntaxMode = legacySettings.linkStyleMode;
+      }
+
+      if (legacySettings.linkPathStyleMode !== undefined) {
+        legacySettings.linkPathFormatMode = legacySettings.linkPathStyleMode;
       }
 
       if (legacySettings.includeAttachmentExtensionToEmbedAlias !== undefined) {

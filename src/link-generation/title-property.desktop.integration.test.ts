@@ -25,7 +25,7 @@ import {
 
 import type { PluginSettings } from '../settings/plugin-settings.ts';
 
-import { LinkStyleMode } from '../settings/link-style-mode.ts';
+import { LinkSyntaxMode } from '../settings/link-syntax-mode.ts';
 
 interface GenerationResult {
   readonly markdownLink: string;
@@ -126,7 +126,7 @@ describe('the title property (Desktop)', () => {
 
   it('should leave an existing alias-less wikilink to a titled note as written when converting', async () => {
     const content = await evalInObsidian({
-      async callback({ app, lib: { useVaultConfig }, linkStyleMode, otherPath, pluginId, sourcePath, targetPath, title }): Promise<string> {
+      async callback({ app, lib: { useVaultConfig }, linkSyntaxMode, otherPath, pluginId, sourcePath, targetPath, title }): Promise<string> {
         const SETTLE_TIMEOUT_IN_MILLISECONDS = 5000;
         const SETTLE_POLL_INTERVAL_IN_MILLISECONDS = 100;
         const otherLink = `[Other](${encodeURI(otherPath)})`;
@@ -137,7 +137,7 @@ describe('the title property (Desktop)', () => {
           throw new Error(`Settings tab not found for plugin: ${pluginId}`);
         }
         await (settingTab as TestableSettingsTab).pluginSettingsComponent.editAndSave((settings) => {
-          settings.linkStyleMode = linkStyleMode;
+          settings.linkSyntaxMode = linkSyntaxMode;
           settings.titleProperty = 'title';
         });
 
@@ -170,7 +170,7 @@ describe('the title property (Desktop)', () => {
         }
       },
       input: {
-        linkStyleMode: LinkStyleMode.ObsidianSettingsDefault,
+        linkSyntaxMode: LinkSyntaxMode.ObsidianSettingsDefault,
         otherPath: OTHER_PATH,
         pluginId: PLUGIN_ID,
         sourcePath: SOURCE_PATH,

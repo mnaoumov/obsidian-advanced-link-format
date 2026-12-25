@@ -50,8 +50,8 @@ import {
 import type { PluginSettings } from '../settings/plugin-settings.ts';
 
 import { LinkConversionMode } from '../settings/link-conversion-mode.ts';
-import { LinkPathStyleMode } from '../settings/link-path-style-mode.ts';
-import { LinkStyleMode } from '../settings/link-style-mode.ts';
+import { LinkPathFormatMode } from '../settings/link-path-format-mode.ts';
+import { LinkSyntaxMode } from '../settings/link-syntax-mode.ts';
 
 /**
  * This project's namespace on the renderer's global.
@@ -164,8 +164,8 @@ interface ScenarioResult {
  */
 interface ScenarioSettings {
   readonly linkConversionMode?: LinkConversionMode;
-  readonly linkPathStyleMode?: LinkPathStyleMode;
-  readonly linkStyleMode?: LinkStyleMode;
+  readonly linkPathFormatMode?: LinkPathFormatMode;
+  readonly linkSyntaxMode?: LinkSyntaxMode;
   readonly shouldAppendFileNameWhenDemotingEmbeds?: boolean;
   readonly shouldConvertFrontmatterWikilinksToMarkdown?: boolean;
   readonly shouldCreateMissingNotes?: boolean;
@@ -583,7 +583,7 @@ describe('demote embeds and resolve unresolved links (Desktop)', () => {
         commandId: CONVERT_COMMAND_ID,
         companions: { [EMBED_TARGET_PATH]: 'body\n' },
         content: '[[Embed target]]',
-        settings: { linkStyleMode: LinkStyleMode.Markdown },
+        settings: { linkSyntaxMode: LinkSyntaxMode.Markdown },
         settledMarker: '](',
         sourceKey: 'link-syntax-setting'
       });
@@ -616,7 +616,7 @@ describe('demote embeds and resolve unresolved links (Desktop)', () => {
         commandId: SAVE_COMMAND_ID,
         companions: { [EMBED_TARGET_PATH]: 'body\n' },
         content: FRONTMATTER_WIKILINK_CONTENT,
-        settings: { linkConversionMode: LinkConversionMode.OnAutoSave, linkStyleMode: LinkStyleMode.Markdown },
+        settings: { linkConversionMode: LinkConversionMode.OnAutoSave, linkSyntaxMode: LinkSyntaxMode.Markdown },
         settledMarker: '](',
         sourceKey: 'frontmatter-wikilink-kept-on-save'
       });
@@ -676,7 +676,7 @@ describe('demote embeds and resolve unresolved links (Desktop)', () => {
         commandId: CONVERT_COMMAND_ID,
         companions: { [NESTED_TARGET_PATH]: 'body\n' },
         content: `[[${NESTED_TARGET_BASENAME}]]`,
-        settings: { linkPathStyleMode: LinkPathStyleMode.RelativePathToTheSource },
+        settings: { linkPathFormatMode: LinkPathFormatMode.RelativePathToTheSource },
         settledMarker: './',
         sourceKey: 'path-format-setting'
       });
@@ -870,8 +870,8 @@ async function runScenario(params: RunScenarioParams): Promise<ScenarioResult> {
       await (settingTab as TestableSettingsTab).pluginSettingsComponent.editAndSave((pluginSettings) => {
         // Pinned so the scenarios assert the conversion, not the ambient link syntax.
         pluginSettings.linkConversionMode = settings.linkConversionMode ?? explicitCommandMode;
-        pluginSettings.linkStyleMode = settings.linkStyleMode ?? obsidianSettingsDefaultSyntax;
-        pluginSettings.linkPathStyleMode = settings.linkPathStyleMode ?? obsidianSettingsDefaultPathFormat;
+        pluginSettings.linkSyntaxMode = settings.linkSyntaxMode ?? obsidianSettingsDefaultSyntax;
+        pluginSettings.linkPathFormatMode = settings.linkPathFormatMode ?? obsidianSettingsDefaultPathFormat;
         pluginSettings.shouldUseAngleBrackets = true;
         // Pinned rather than left at the plugin default, because the forced-relative scenarios assert the
         // dot it writes.
@@ -1007,8 +1007,8 @@ async function runScenario(params: RunScenarioParams): Promise<ScenarioResult> {
       content: params.content,
       dirtyPrefix: params.dirtyPrefix ?? '',
       explicitCommandMode: LinkConversionMode.OnExplicitCommand,
-      obsidianSettingsDefaultPathFormat: LinkPathStyleMode.ObsidianSettingsDefault,
-      obsidianSettingsDefaultSyntax: LinkStyleMode.ObsidianSettingsDefault,
+      obsidianSettingsDefaultPathFormat: LinkPathFormatMode.ObsidianSettingsDefault,
+      obsidianSettingsDefaultSyntax: LinkSyntaxMode.ObsidianSettingsDefault,
       pluginId: PLUGIN_ID,
       selectionMarker: params.selectionMarker ?? '',
       settings: params.settings,

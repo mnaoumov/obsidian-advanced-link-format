@@ -2,7 +2,7 @@
 
 Open **Settings -> Community plugins -> `Advanced Link Format`** to configure the plugin. Each option below lists the setting key stored in the plugin's `data.json`.
 
-## Link style
+## Link format
 
 - `shouldUseAngleBrackets`
   - wrap links whose path has spaces in `<...>` instead of percent-encoding them (see [01 Angle bracket links](<./01 Angle bracket links.md>)).
@@ -10,12 +10,12 @@ Open **Settings -> Community plugins -> `Advanced Link Format`** to configure th
   - prepend `./` to relative links (see [02 Relative links](<./02 Relative links.md>)).
 - `shouldUseLeadingSlashForAbsolutePaths`
   - prepend `/` to vault-absolute links.
-- `linkStyleMode`
-  - which link style to write: `PreserveExisting` keeps each link's existing wikilink-vs-markdown style, `ObsidianSettingsDefault` follows Obsidian's **Use `[[Wikilinks]]`** setting, and `Markdown` always writes markdown links whatever that setting says (see [03 Convert links](<./03 Convert links.md>)).
+- `linkSyntaxMode`
+  - which link syntax to write: `PreserveExisting` keeps each link's existing wikilink-vs-markdown syntax, `ObsidianSettingsDefault` follows Obsidian's **Use `[[Wikilinks]]`** setting, and `Markdown` always writes markdown links whatever that setting says (see [03 Convert links](<./03 Convert links.md>)).
 - `shouldConvertFrontmatterWikilinksToMarkdown`
   - convert a wikilink in a note's properties to a markdown link too. Off by default, because it rewrites your notes, and Obsidian's Bases on its own reads a markdown link in a property as text; `shouldTreatFrontmatterMarkdownLinksAsLinksInBases` fixes the latter (see [03 Convert links](<./03 Convert links.md#wikilinks-in-properties>)).
-- `linkPathStyleMode`
-  - which link path style to write: `ObsidianSettingsDefault` follows Obsidian's **New link format** setting, while `RelativePathToTheSource`, `ShortestPathWhenPossible` and `AbsolutePathInVault` each override it. Outside the default, the two settings above are applied as written rather than copied from the link being replaced (see [03 Convert links](<./03 Convert links.md>)).
+- `linkPathFormatMode`
+  - which link path format to write: `ObsidianSettingsDefault` follows Obsidian's **New link format** setting, while `RelativePathToTheSource`, `ShortestPathWhenPossible` and `AbsolutePathInVault` each override it. Outside the default, the two settings above are applied as written rather than copied from the link being replaced (see [03 Convert links](<./03 Convert links.md>)).
 - `shouldNormalizeFileLinks`
   - tidy external `file://` links (decode and use forward slashes) while converting (see [03 Convert links](<./03 Convert links.md>)).
 - `shouldUseGitHubHeadingAnchors`
@@ -76,7 +76,7 @@ Two keys are left behind to make the handover work. Neither is a toggle you set 
 - `excludePaths`
   - never convert links in files matching these paths; defaults to skipping `Excalidraw` and `tldraw` notes.
 - `excludeLinkTargetPaths`
-  - leave a link exactly as written when its TARGET matches these paths, while every other link in the same note is still converted (empty means no link is left alone). The target is the file the link resolves to, or the path an unresolved link names; for an external link it is its URL. An excluded link is not converted, restyled, normalized, demoted or resolved, and no note is created for it. `*.base` keeps `![[file.base]]` embeds for a publisher that only reads the wikilink form, and unlike a list of note paths it means the same thing in every vault.
+  - leave a link exactly as written when its TARGET matches these paths, while every other link in the same note is still converted (empty means no link is left alone). The target is the file the link resolves to, or the path an unresolved link names; for an external link it is its URL. An excluded link is not converted, reformatted, normalized, demoted or resolved, and no note is created for it. `*.base` keeps `![[file.base]]` embeds for a publisher that only reads the wikilink form, and unlike a list of note paths it means the same thing in every vault.
 
 Each entry of any of these lists takes one of three forms, and every form matches case-insensitively:
 

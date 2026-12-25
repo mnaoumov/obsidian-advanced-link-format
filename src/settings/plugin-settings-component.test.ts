@@ -12,7 +12,8 @@ import {
 } from 'vitest';
 
 import { LinkConversionMode } from './link-conversion-mode.ts';
-import { LinkStyleMode } from './link-style-mode.ts';
+import { LinkPathFormatMode } from './link-path-format-mode.ts';
+import { LinkSyntaxMode } from './link-syntax-mode.ts';
 import { PluginSettingsComponent } from './plugin-settings-component.ts';
 import { PluginSettings } from './plugin-settings.ts';
 
@@ -214,7 +215,7 @@ describe('PluginSettingsComponent', () => {
       });
       await component.loadWithPromises();
 
-      expect(component.settings.linkStyleMode).toBe(LinkStyleMode.PreserveExisting);
+      expect(component.settings.linkSyntaxMode).toBe(LinkSyntaxMode.PreserveExisting);
     });
 
     it('should convert shouldPreserveExistingLinkStyle to the ObsidianSettingsDefault link syntax mode when false', async () => {
@@ -223,18 +224,43 @@ describe('PluginSettingsComponent', () => {
       });
       await component.loadWithPromises();
 
-      expect(component.settings.linkStyleMode).toBe(LinkStyleMode.ObsidianSettingsDefault);
+      expect(component.settings.linkSyntaxMode).toBe(LinkSyntaxMode.ObsidianSettingsDefault);
     });
 
     // The legacy key is deleted from `data.json` once converted, so every later load arrives without it. If
     // the converter read that absence as `false` it would reset a user who has since picked `Markdown`.
     it('should leave an explicit link syntax mode alone once the legacy key is gone', async () => {
       const component = createComponent({
-        loadDataReturnValue: { linkStyleMode: LinkStyleMode.Markdown }
+        loadDataReturnValue: { linkSyntaxMode: LinkSyntaxMode.Markdown }
       });
       await component.loadWithPromises();
 
-      expect(component.settings.linkStyleMode).toBe(LinkStyleMode.Markdown);
+      expect(component.settings.linkSyntaxMode).toBe(LinkSyntaxMode.Markdown);
+    });
+
+    it.each(Object.values(LinkSyntaxMode))('should carry linkStyleMode %s over to linkSyntaxMode', async (mode) => {
+      const component = createComponent({ loadDataReturnValue: { linkStyleMode: mode } });
+      await component.loadWithPromises();
+
+      expect(component.settings.linkSyntaxMode).toBe(mode);
+      expect(component.settings).not.toHaveProperty('linkStyleMode');
+    });
+
+    it.each(Object.values(LinkPathFormatMode))('should carry linkPathStyleMode %s over to linkPathFormatMode', async (mode) => {
+      const component = createComponent({ loadDataReturnValue: { linkPathStyleMode: mode } });
+      await component.loadWithPromises();
+
+      expect(component.settings.linkPathFormatMode).toBe(mode);
+      expect(component.settings).not.toHaveProperty('linkPathStyleMode');
+    });
+
+    it('should prefer linkStyleMode over the older shouldPreserveExistingLinkStyle', async () => {
+      const component = createComponent({
+        loadDataReturnValue: { linkStyleMode: LinkSyntaxMode.Markdown, shouldPreserveExistingLinkStyle: true }
+      });
+      await component.loadWithPromises();
+
+      expect(component.settings.linkSyntaxMode).toBe(LinkSyntaxMode.Markdown);
     });
 
     it('should convert includeAttachmentExtensionToEmbedAlias to shouldIncludeAttachmentExtensionToEmbedAlias', async () => {

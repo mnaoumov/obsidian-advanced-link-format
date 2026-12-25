@@ -15,15 +15,15 @@ const ALIASED_NOTE_PATH = `${UNRESOLVED_FOLDER_PATH}/Aliased note.md`;
 const FIRST_CONTESTED_NOTE_PATH = `${UNRESOLVED_FOLDER_PATH}/First contested note.md`;
 const SECOND_CONTESTED_NOTE_PATH = `${UNRESOLVED_FOLDER_PATH}/Second contested note.md`;
 const WIKILINK_NOTE_PATH = `${MESSY_FOLDER_PATH}/Wikilinks.md`;
-const PATH_STYLE_NOTE_PATH = `${MESSY_FOLDER_PATH}/Non-relative paths.md`;
+const PATH_FORMAT_NOTE_PATH = `${MESSY_FOLDER_PATH}/Non-relative paths.md`;
 const EXCLUDED_TARGET_NOTE_PATH = `${MESSY_FOLDER_PATH}/Excluded targets.md`;
 const EXCLUDED_TARGET_BASE_PATH = `${MESSY_FOLDER_PATH}/Reading list.base`;
 
 interface DemoSettingsPatch {
   readonly excludeLinkTargetPaths?: string[];
   readonly linkConversionMode?: string;
-  readonly linkPathStyleMode?: string;
-  readonly linkStyleMode?: string;
+  readonly linkPathFormatMode?: string;
+  readonly linkSyntaxMode?: string;
   readonly shouldAppendFileNameWhenDemotingEmbeds?: boolean;
   readonly shouldCreateMissingNotes?: boolean;
   readonly shouldNormalizeFileLinks?: boolean;
@@ -234,7 +234,7 @@ export async function openUnresolvedNote(app: App): Promise<void> {
 // this is what Obsidian itself writes, and what a plain convert run leaves untouched. It is the note the
 // Force-Markdown surfaces exist for.
 // The `related` property is a wikilink on purpose: Bases reads a property as a link value only in that
-// form, so forcing the Markdown style must leave it alone while `shouldConvertFrontmatterWikilinksToMarkdown`
+// form, so forcing the Markdown syntax must leave it alone while `shouldConvertFrontmatterWikilinksToMarkdown`
 // is off.
 const WIKILINK_CONTENT = [
   '---',
@@ -243,7 +243,7 @@ const WIKILINK_CONTENT = [
   '# Wikilinks',
   '',
   'Every link below is a wikilink. A plain **Convert links** run leaves them alone while Obsidian\'s',
-  '`Use [[Wikilinks]]` setting is on; forcing the Markdown style rewrites them.',
+  '`Use [[Wikilinks]]` setting is on; forcing the Markdown syntax rewrites them.',
   '',
   'The `related` property stays a wikilink either way, because Obsidian treats a property as a link only',
   'in that form.',
@@ -271,16 +271,16 @@ export function convertLinksToMarkdownInCurrentFile(app: App): void {
  */
 export async function openWikilinkNote(app: App): Promise<void> {
   await openDemoNote(app, MESSY_FOLDER_PATH, WIKILINK_NOTE_PATH, WIKILINK_CONTENT);
-  new Notice('Wikilinks note ready. Now force the Markdown style.');
+  new Notice('Wikilinks note ready. Now force the Markdown syntax.');
 }
 
 // A note whose links name their targets any way BUT relatively - by bare file name, and from the vault
 // root. Nothing here is malformed: with Obsidian's own `New link format` setting at its default, this is
 // what Obsidian itself writes. It is the note the force-relative surfaces exist for.
-const PATH_STYLE_CONTENT = [
+const PATH_FORMAT_CONTENT = [
   '# Non-relative paths',
   '',
-  'Every link below names its target without a relative path. Forcing the relative style rewrites each',
+  'Every link below names its target without a relative path. Forcing relative paths rewrites each',
   'one into the dot-prefixed form [02 Relative links](<../../02 Relative links.md>) describes.',
   '',
   '- By bare file name: [Deep note](<Deep note.md>)',
@@ -304,9 +304,9 @@ export function convertLinkPathsToRelativeInCurrentFile(app: App): void {
  *
  * Manual equivalent: create a note and write some links that name their target by file name alone.
  */
-export async function openPathStyleNote(app: App): Promise<void> {
-  await openDemoNote(app, MESSY_FOLDER_PATH, PATH_STYLE_NOTE_PATH, PATH_STYLE_CONTENT);
-  new Notice('Non-relative paths note ready. Now force the relative style.');
+export async function openPathFormatNote(app: App): Promise<void> {
+  await openDemoNote(app, MESSY_FOLDER_PATH, PATH_FORMAT_NOTE_PATH, PATH_FORMAT_CONTENT);
+  new Notice('Non-relative paths note ready. Now force relative paths.');
 }
 
 // A note with one embed of a `.base` file and two ordinary links. With `*.base` in `excludeLinkTargetPaths`,
@@ -315,7 +315,7 @@ export async function openPathStyleNote(app: App): Promise<void> {
 const EXCLUDED_TARGET_CONTENT = [
   '# Excluded targets',
   '',
-  'The embed below points at a `.base` file. Exclude `*.base` by target and force the Markdown style:',
+  'The embed below points at a `.base` file. Exclude `*.base` by target and force the Markdown syntax:',
   'the two links are rewritten, and the embed stays a wikilink embed.',
   '',
   '![[Reading list.base]]',
@@ -344,7 +344,7 @@ export async function openExcludedTargetNote(app: App): Promise<void> {
   if (!app.vault.getFileByPath(EXCLUDED_TARGET_BASE_PATH)) {
     await app.vault.create(EXCLUDED_TARGET_BASE_PATH, EXCLUDED_TARGET_BASE_CONTENT);
   }
-  new Notice('Excluded targets note ready. Now exclude *.base and force the Markdown style.');
+  new Notice('Excluded targets note ready. Now exclude *.base and force the Markdown syntax.');
 }
 
 const ANGLE_BRACKET_FOLDER_PATH = 'Materials/01 Angle bracket links';
@@ -361,8 +361,8 @@ interface GeneratedLink {
   readonly markdown: string;
 }
 
-interface LinkPathStylePatch {
-  readonly linkPathStyleMode: 'AbsolutePathInVault' | 'RelativePathToTheSource';
+interface LinkPathFormatPatch {
+  readonly linkPathFormatMode: 'AbsolutePathInVault' | 'RelativePathToTheSource';
   readonly shouldUseLeadingDotForRelativePaths?: boolean;
   readonly shouldUseLeadingSlashForAbsolutePaths?: boolean;
   readonly titleProperty?: string;
@@ -374,13 +374,13 @@ interface LinkPathStylePatch {
  * not lead back to its target.
  *
  * The demo vault follows Obsidian's own `Use [[Wikilinks]]` setting, which is on by default, and a fresh
- * wikilink has no angle brackets to show. So this switches **Link style** to Markdown first.
+ * wikilink has no angle brackets to show. So this switches **Link syntax** to Markdown first.
  *
- * Manual equivalent: set **Link style** to **Markdown** and toggle **Should use angle brackets** in
+ * Manual equivalent: set **Link syntax** to **Markdown** and toggle **Should use angle brackets** in
  * **Settings -> Community plugins -> `Advanced Link Format`**, then type a link with `[[` in any note.
  */
 export async function writeAngleBracketLinks(app: App, shouldUseAngleBrackets: boolean): Promise<void> {
-  await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { linkStyleMode: 'Markdown', shouldUseAngleBrackets } });
+  await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { linkSyntaxMode: 'Markdown', shouldUseAngleBrackets } });
   const links = await writeGeneratedLinksNote(app, ANGLE_BRACKET_FOLDER_PATH, ANGLE_BRACKET_NOTE_PATH, [
     NOTE_WITH_SPACES_PATH,
     SIMPLE_NOTE_PATH
@@ -400,27 +400,27 @@ export async function writeAngleBracketLinks(app: App, shouldUseAngleBrackets: b
 }
 
 /**
- * Writes a note of links to the relative-links demo's targets under a forced link path style, each
+ * Writes a note of links to the relative-links demo's targets under a forced link path format, each
  * generated the way Obsidian generates a link you type, and opens it. Fails loudly when the leading `./`
  * or `/` is there when its setting says it should not be, or missing when it should, or when a link
  * does not lead back to its target.
  *
- * Switches **Link style** to Markdown as well, for the same reason as
+ * Switches **Link syntax** to Markdown as well, for the same reason as
  * {@link writeAngleBracketLinks}.
  *
- * Manual equivalent: set **Link style** to **Markdown**, pick the **Link path style**, and toggle
+ * Manual equivalent: set **Link syntax** to **Markdown**, pick the **Link path format**, and toggle
  * **Should use leading dot for relative paths** or **Should use leading slash for absolute paths** in
  * **Settings -> Community plugins -> `Advanced Link Format`**, then type a link with `[[` in any note.
  */
-export async function writeLinksWithPathStyle(app: App, patch: LinkPathStylePatch): Promise<void> {
-  await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { ...patch, linkStyleMode: 'Markdown' } });
+export async function writeLinksWithPathFormat(app: App, patch: LinkPathFormatPatch): Promise<void> {
+  await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { ...patch, linkSyntaxMode: 'Markdown' } });
   const links = await writeGeneratedLinksNote(app, RELATIVE_FOLDER_PATH, RELATIVE_NOTE_PATH, [
     DEEP_NOTE_PATH,
     SIMPLE_NOTE_PATH,
     NOTE_WITH_SPACES_PATH
   ]);
 
-  const isRelative = patch.linkPathStyleMode === 'RelativePathToTheSource';
+  const isRelative = patch.linkPathFormatMode === 'RelativePathToTheSource';
   const expectedPrefix = isRelative ? './' : '/';
   const shouldHavePrefix = isRelative ? patch.shouldUseLeadingDotForRelativePaths ?? true : patch.shouldUseLeadingSlashForAbsolutePaths ?? true;
 
@@ -500,13 +500,13 @@ const GUIDE_HEADINGS = [
  * Writes a note holding a link to each heading of the guide, each generated the way Obsidian generates a
  * link you type, and opens it. Fails loudly when a link does not end in its heading's GitHub anchor.
  *
- * Switches **Link style** to Markdown as well, for the same reason as {@link writeAngleBracketLinks}.
+ * Switches **Link syntax** to Markdown as well, for the same reason as {@link writeAngleBracketLinks}.
  *
- * Manual equivalent: set **Link style** to **Markdown** and turn on **Should use GitHub heading anchors**
+ * Manual equivalent: set **Link syntax** to **Markdown** and turn on **Should use GitHub heading anchors**
  * in **Settings -> Community plugins -> `Advanced Link Format`**, then type `[[Guide#` in any note.
  */
 export async function writeHeadingAnchorLinks(app: App): Promise<void> {
-  await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { linkStyleMode: 'Markdown', shouldUseGitHubHeadingAnchors: true } });
+  await configureCommunityPlugin({ app, pluginId: PLUGIN_ID, settings: { linkSyntaxMode: 'Markdown', shouldUseGitHubHeadingAnchors: true } });
   const guide = app.vault.getFileByPath(GUIDE_PATH);
   if (!guide) {
     throw new Error(`The demo target ${GUIDE_PATH} is missing`);

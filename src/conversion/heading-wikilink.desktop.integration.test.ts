@@ -29,7 +29,7 @@ import {
 import type { PluginSettings } from '../settings/plugin-settings.ts';
 
 import { LinkConversionMode } from '../settings/link-conversion-mode.ts';
-import { LinkStyleMode } from '../settings/link-style-mode.ts';
+import { LinkSyntaxMode } from '../settings/link-syntax-mode.ts';
 
 /**
  * What the scenario observed after the save settled.
@@ -97,7 +97,7 @@ ${CONVERTED_BODY_LINK}
  */
 async function runScenario(): Promise<ScenarioResult> {
   return evalInObsidian({
-    async callback({ app, convertedBodyLink, inboundPath, lib: { useVaultConfig }, linkStyleMode, mode, obsidianModule, pluginId, sourcePath, targetPath, unconvertedContent }): Promise<ScenarioResult> {
+    async callback({ app, convertedBodyLink, inboundPath, lib: { useVaultConfig }, linkSyntaxMode, mode, obsidianModule, pluginId, sourcePath, targetPath, unconvertedContent }): Promise<ScenarioResult> {
       const EDITOR_WAIT_ATTEMPTS = 50;
       const EDITOR_WAIT_INTERVAL_IN_MILLISECONDS = 50;
       const SETTLE_TIMEOUT_IN_MILLISECONDS = 5000;
@@ -114,7 +114,7 @@ async function runScenario(): Promise<ScenarioResult> {
         settings.linkConversionMode = mode;
         // Pinned, because the converted body link is asserted as markdown and an earlier suite may have left the
         // link syntax on preserving the wikilink.
-        settings.linkStyleMode = linkStyleMode;
+        settings.linkSyntaxMode = linkSyntaxMode;
         settings.shouldUseAngleBrackets = true;
         // Pinned, because the converted body link is asserted with its dot and an earlier suite may have
         // switched it off.
@@ -215,7 +215,7 @@ async function runScenario(): Promise<ScenarioResult> {
     input: {
       convertedBodyLink: CONVERTED_BODY_LINK,
       inboundPath: INBOUND_PATH,
-      linkStyleMode: LinkStyleMode.ObsidianSettingsDefault,
+      linkSyntaxMode: LinkSyntaxMode.ObsidianSettingsDefault,
       mode: LinkConversionMode.OnSaveCommand,
       pluginId: PLUGIN_ID,
       sourcePath: SOURCE_PATH,

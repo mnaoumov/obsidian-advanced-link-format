@@ -4,16 +4,16 @@
  * reads plainly.
  *
  * All four of the library's values are offered. Unlike `LinkSyntax.Wikilink`, which
- * {@link LinkStyleMode} leaves out because a plugin that exists to write Markdown links producing
+ * {@link LinkSyntaxMode} leaves out because a plugin that exists to write Markdown links producing
  * wikilinks on purpose is not a mode worth shipping, none of these contradicts anything the plugin is for - and two of
  * them are what make `shouldUseLeadingDotForRelativePaths` and `shouldUseLeadingSlashForAbsolutePaths`
- * addressable at all, since `@mnaoumov/obsidian-lib` applies each only under its matching syntax.
+ * addressable at all, since `@mnaoumov/obsidian-lib` applies each only under its matching format.
  *
  * There is no `PreserveExisting` here, because the library's `LinkPathFormat` has none: a link's path can be
  * rewritten or left to Obsidian's own `New link format` setting, and nothing infers a path format from the
  * link that is being replaced.
  */
-export enum LinkPathStyleMode {
+export enum LinkPathFormatMode {
   /**
    * Always write the path from the vault root, whatever Obsidian's `New link format` setting says.
    */

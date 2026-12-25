@@ -19,7 +19,7 @@ import {
   vi
 } from 'vitest';
 
-import { LinkStyleMode } from './link-style-mode.ts';
+import { LinkSyntaxMode } from './link-syntax-mode.ts';
 import { PluginSettingsTab } from './plugin-settings-tab.ts';
 import { PluginSettings } from './plugin-settings.ts';
 
@@ -44,14 +44,14 @@ const EXPECTED_BOUND_PROPERTIES = [
   'shouldAllowEmptyEmbedAlias',
   'shouldIncludeAttachmentExtensionToEmbedAlias',
   'titleProperty',
-  'linkStyleMode',
+  'linkSyntaxMode',
   'shouldConvertFrontmatterWikilinksToMarkdown',
   'shouldTreatFrontmatterMarkdownLinksAsLinksInBases',
   'shouldUseGitHubHeadingAnchors',
   'shouldResolveGitHubHeadingAnchors',
   'shouldResolveLinksStrictly',
   'shouldResolveUniqueNamesWhenStrict',
-  'linkPathStyleMode',
+  'linkPathFormatMode',
   'shouldAppendFileNameWhenDemotingEmbeds',
   'shouldResolveLinksViaAliases',
   'shouldCreateMissingNotes',
@@ -88,8 +88,8 @@ function createTab(): PluginSettingsTab {
         includePaths: '',
         isAdvancedRenameAndDeleteHandlerSuggestionDeclined: '',
         linkConversionMode: '',
-        linkPathStyleMode: '',
-        linkStyleMode: '',
+        linkPathFormatMode: '',
+        linkSyntaxMode: '',
         proposedShouldHandleRenames: '',
         shouldAllowEmptyEmbedAlias: '',
         shouldIncludeAttachmentExtensionToEmbedAlias: '',
@@ -175,13 +175,13 @@ describe('PluginSettingsTab', () => {
     vi.spyOn(tab, 'bind').mockReturnValue(undefined);
     const setting = new SettingEx(tab.containerEl);
 
-    renderRow(tab, settingNames(tab).indexOf('Link style'), setting);
+    renderRow(tab, settingNames(tab).indexOf('Link syntax'), setting);
 
     const select = ensureNonNullable(setting.controlEl.querySelector('select'));
     expect([...select.options].map((option) => option.value)).toEqual([
-      LinkStyleMode.PreserveExisting,
-      LinkStyleMode.ObsidianSettingsDefault,
-      LinkStyleMode.Markdown
+      LinkSyntaxMode.PreserveExisting,
+      LinkSyntaxMode.ObsidianSettingsDefault,
+      LinkSyntaxMode.Markdown
     ]);
   });
 
