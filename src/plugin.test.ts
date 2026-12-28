@@ -465,7 +465,7 @@ describe('Plugin', () => {
 
     await createLoadedPlugin();
 
-    // The handlers are built lazily by a factory, so build them here.
+    // The handlers are built on demand by a factory, so build them here.
     const commandHandlerFactory = registerCommandHandlersSpy.mock.calls[2]?.[0];
     expect(commandHandlerFactory?.()).toHaveLength(18);
   });

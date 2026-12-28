@@ -251,7 +251,7 @@ async function runHandover(isApplied: boolean): Promise<HandoverProbeResult> {
         await app.plugins.enablePlugin(pluginId);
       }
 
-      // The registry is a `ValueWrapper` on the realm global, created lazily by whoever touches it first —
+      // The registry is a `ValueWrapper` on the realm global, created on demand by whoever touches it first —
       // here that is this test, since it publishes before the plugin loads.
       function getRegistryValue(): RegistryValue {
         let bag = Reflect.get(window, STATE_BAG_KEY) as Record<string, RegistryWrapper> | undefined;
