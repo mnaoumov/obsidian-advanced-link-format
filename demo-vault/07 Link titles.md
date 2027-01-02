@@ -11,7 +11,7 @@ A note without the property keeps the old text: a folder note shows its folder n
 
 This button writes a note holding a fresh link to [Release notes 2026-12](<./Materials/07 Link titles/Release notes 2026-12.md>) and to [the Recipes folder note](<./Materials/07 Link titles/Recipes/Recipes.md>), generated exactly the way Obsidian generates a link you type or drop. Each one shows its note's title:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Write fresh links to the titled notes
 ---
@@ -36,7 +36,7 @@ A link that shows a note's title keeps up with it. Change the `title` property o
 
 **Title property** in **Settings -> Community plugins -> `Advanced Link Format`** names the property to read, `title` by default. Use another property, such as `name`, or leave it empty to turn this off and go back to file names.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn link titles off
 ---

@@ -19,7 +19,7 @@ A link inside a heading, such as `## [[Target]] notes`, is always left exactly a
 
 Knowing what a messy link looks like before you have seen one converted is the awkward part, so the button writes a note full of them - percent-encoded spaces, no leading dot, a backslash-and-percent `file://` URL - and opens it:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Create a note full of unconverted links
 ---
@@ -28,7 +28,7 @@ await require('/demoSetup.ts').openMessyNote(app);
 
 Manual equivalent: create a note and paste in some percent-encoded, dot-less markdown links.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Convert links in the current file
 ---
@@ -45,7 +45,7 @@ A folder or whole-vault run can rewrite thousands of links at once, so before it
 
 Reset the messy note with the first button above, then:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Convert links in the current folder
 ---
@@ -71,21 +71,21 @@ The **Convert links** setting (`linkConversionMode`) controls whether conversion
 
 Each mode has a button, so you can watch the difference rather than infer it. After switching, reset the messy note and edit it to see when conversion fires:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Convert only on an explicit command
 ---
 await require('/demoSetup.ts').changeSettings(app, { linkConversionMode: 'OnExplicitCommand' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Convert on every modification
 ---
 await require('/demoSetup.ts').changeSettings(app, { linkConversionMode: 'OnEveryModification' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Back to the default (on save command)
 ---
@@ -116,7 +116,7 @@ Four commands force the Markdown syntax for a single run, leaving the setting al
 
 The button writes a note of plain wikilinks and opens it:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Create a note full of wikilinks
 ---
@@ -125,14 +125,14 @@ await require('/demoSetup.ts').openWikilinkNote(app);
 
 Manual equivalent: create a note and write some `[[wikilinks]]` in it.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Convert links normally (wikilinks survive)
 ---
 require('/demoSetup.ts').convertLinksInCurrentFile(app);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Convert links to Markdown (wikilinks do not)
 ---
@@ -143,14 +143,14 @@ Manual equivalent: run `Advanced Link Format: Convert links to Markdown in curre
 
 The same thing permanently, by setting rather than by command:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Always write Markdown links
 ---
 await require('/demoSetup.ts').changeSettings(app, { linkSyntaxMode: 'Markdown' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Back to the default (follow the Obsidian setting)
 ---
@@ -165,14 +165,14 @@ Since Obsidian 1.11, `related: "[Simple note](<Simple note.md>)"` is a link just
 
 This plugin closes that gap: with **Should treat property markdown links as links in Bases** (`shouldTreatFrontmatterMarkdownLinksAsLinksInBases`, on by default), Bases reads a markdown link in a property as a link, the way it reads a wikilink, in a single value and in a list.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Let Bases read property markdown links as links (the default)
 ---
 await require('/demoSetup.ts').changeSettings(app, { shouldTreatFrontmatterMarkdownLinksAsLinksInBases: true });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Let Bases read property markdown links as text
 ---
@@ -183,14 +183,14 @@ Manual equivalent: toggle **Should treat property markdown links as links in Bas
 
 Still, by default neither the Markdown syntax nor the convert-to-Markdown commands touch a wikilink in a note's properties: its path format is still converted, but it stays a wikilink, because converting rewrites your notes. The wikilinks note above has a `related` property to show it. The **Should convert property wikilinks to markdown** setting (`shouldConvertFrontmatterWikilinksToMarkdown`) converts them too. A property holding several links in one value still needs [`Frontmatter Markdown Links`](https://github.com/mnaoumov/obsidian-frontmatter-markdown-links).
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Convert property wikilinks too
 ---
 await require('/demoSetup.ts').changeSettings(app, { shouldConvertFrontmatterWikilinksToMarkdown: true });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Leave property wikilinks alone (the default)
 ---
@@ -227,7 +227,7 @@ Four commands force relative paths for a single run, leaving the setting alone -
 
 The button writes a note whose links name their targets by bare file name and by vault-absolute path, and opens it:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Create a note with non-relative link paths
 ---
@@ -236,7 +236,7 @@ await require('/demoSetup.ts').openPathFormatNote(app);
 
 Manual equivalent: create a note and write some links that name their target by file name alone.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Convert link paths to relative
 ---
@@ -247,21 +247,21 @@ Manual equivalent: run `Advanced Link Format: Convert link paths to relative in 
 
 The same thing permanently, by setting rather than by command:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Always write relative paths
 ---
 await require('/demoSetup.ts').changeSettings(app, { linkPathFormatMode: 'RelativePathToTheSource' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Always write the shortest path
 ---
 await require('/demoSetup.ts').changeSettings(app, { linkPathFormatMode: 'ShortestPathWhenPossible' });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Back to the default link path format
 ---
@@ -287,21 +287,21 @@ Two opt-in settings deal with this, applied in order and **only when you run a c
 
 The button writes a note with one of each — a wikilink naming an alias, a wikilink naming nothing at all, and a wikilink naming an alias that two notes answer to — plus the aliased note the first one is meant to find and the two rivals that make the third ambiguous:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Create a note with unresolved wikilinks
 ---
 await require('/demoSetup.ts').openUnresolvedNote(app);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn both resolution settings on
 ---
 await require('/demoSetup.ts').changeSettings(app, { shouldCreateMissingNotes: true, shouldResolveLinksViaAliases: true });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Convert the unresolved links note
 ---
@@ -310,7 +310,7 @@ require('/demoSetup.ts').convertLinksInCurrentFile(app);
 
 The first link now points at `Aliased note.md`; the second has a freshly created note behind it. The third is untouched, still `[[The Contested One]]` and still showing as unresolved — two notes answer to that name, so there is nothing right to point it at, and nothing was created for it either.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Back to the defaults (both off)
 ---
@@ -327,21 +327,21 @@ The **Exclude link target paths** setting (`excludeLinkTargetPaths`) is matched 
 
 The button writes a note embedding a `.base` file beside two ordinary wikilinks, plus the `.base` file itself:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Create a note embedding a base
 ---
 await require('/demoSetup.ts').openExcludedTargetNote(app);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Exclude .base targets
 ---
 await require('/demoSetup.ts').changeSettings(app, { excludeLinkTargetPaths: ['*.base'] });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Convert the base note to Markdown
 ---
@@ -350,7 +350,7 @@ require('/demoSetup.ts').convertLinksToMarkdownInCurrentFile(app);
 
 The two links are now Markdown links; `![[Reading list.base]]` is untouched.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Exclude no link targets (the default)
 ---

@@ -18,7 +18,7 @@ An embed of an anchor, such as `![[Guide#options-1]]`, shows that same section.
 
 To see the plugin write such links itself, this button turns on **Should use `GitHub` heading anchors**, sets **Link syntax** to **Markdown** (this vault otherwise follows Obsidian's **Use `[[Wikilinks]]`**, which is on by default), and writes a note holding a fresh link to each heading of the guide, generated exactly the way Obsidian generates the link you type:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Write heading links as GitHub anchors
 ---
@@ -29,7 +29,7 @@ Manual equivalent: set **Link syntax** to **Markdown** and turn on **Should use 
 
 To rewrite the heading links a note already has, run `Convert links in current file` from [03 Convert links](<./03 Convert links.md>) with the setting on.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn GitHub heading anchors back off
 ---

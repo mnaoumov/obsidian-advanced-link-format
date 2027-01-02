@@ -24,14 +24,14 @@ The link above already uses the angle-bracket form, so it stays readable while s
 
 A fresh link is a Markdown link only when something asks for one. This vault follows Obsidian's own **Use `[[Wikilinks]]`** setting, which is on by default, and a wikilink has no angle brackets to show. So each button below first sets **Link syntax** to **Markdown**. It then writes a note holding a fresh link to both targets, generated exactly the way Obsidian generates the link you type, and opens it:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Write fresh links with angle brackets
 ---
 await require('/demoSetup.ts').writeAngleBracketLinks(app, true);
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Write them percent-encoded instead
 ---
@@ -40,7 +40,7 @@ await require('/demoSetup.ts').writeAngleBracketLinks(app, false);
 
 Manual equivalent: set **Link syntax** to **Markdown** and toggle **Should use angle brackets** in **Settings -> Community plugins -> `Advanced Link Format`**, then type a link with `[[` in any note.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Back to the defaults
 ---
