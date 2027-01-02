@@ -72,7 +72,7 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
   private readonly linkConverter: LinkConverter;
   private readonly pluginSettingsComponent: PluginSettingsComponent;
   private readonly postponedConversionTimeoutIds = new Map<TFile, number>();
-  private readonly processFileAbortControllers = new Map<string, AbortController>();
+  private readonly processFileAbortControllers = new Map<TFile, AbortController>();
   private readonly saveCommandFilePaths = new Set<string>();
 
   public constructor(params: BetterMarkdownLinksComponentConstructorParams) {
@@ -291,12 +291,16 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
       }
 
       abortSignal.throwIfAborted();
+      // Asked before the wait below as well as after it, because the note can be renamed back during that wait.
+      const wasRenamed = file.path !== path;
+      const isGone = await this.isNoteGone(file, abortSignal);
+      abortSignal.throwIfAborted();
 
-      if (await this.isNoteGone(file, abortSignal)) {
+      if (isGone) {
         return;
       }
 
-      if (file.path === path) {
+      if (!wasRenamed && file.path === path) {
         throw error;
       }
 
@@ -380,24 +384,21 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
 
   private async processFile(file: TFile): Promise<void> {
     this.cancelPostponedConversion(file);
-    // Kept, because Obsidian changes `file.path` in place when it renames the note.
-    const path = file.path;
-    let processFileAbortController = this.processFileAbortControllers.get(path);
-    processFileAbortController?.abort(new SilentError(`File ${path} is already being processed`));
-    this.processFileAbortControllers.delete(path);
+    this.processFileAbortControllers.get(file)?.abort(new SilentError(`File ${file.path} is already being processed`));
+    this.processFileAbortControllers.delete(file);
 
     const suggestionContainer = activeDocument.querySelector<HTMLDivElement>('.suggestion-container');
     if (suggestionContainer?.isShown()) {
       return;
     }
 
-    if (this.pluginSettingsComponent.settings.isPathIgnored(path)) {
-      this.consoleDebugComponent.consoleDebug(`File ${path} is ignored in plugin settings, skipping`);
+    if (this.pluginSettingsComponent.settings.isPathIgnored(file.path)) {
+      this.consoleDebugComponent.consoleDebug(`File ${file.path} is ignored in plugin settings, skipping`);
       return;
     }
 
-    processFileAbortController = new AbortController();
-    this.processFileAbortControllers.set(path, processFileAbortController);
+    const processFileAbortController = new AbortController();
+    this.processFileAbortControllers.set(file, processFileAbortController);
     const combinedAbortSignal = abortSignalAny(this.abortSignalComponent.abortSignal, processFileAbortController.signal);
     try {
       await this.convertOrFollowNote(file, combinedAbortSignal);
@@ -407,7 +408,10 @@ export class BetterMarkdownLinksComponent extends LayoutReadyComponent {
       }
       this.postponeConversion(file);
     } finally {
-      this.processFileAbortControllers.delete(path);
+      // A newer run of the same note has replaced this one's controller and still needs its own.
+      if (this.processFileAbortControllers.get(file) === processFileAbortController) {
+        this.processFileAbortControllers.delete(file);
+      }
     }
   }
 }

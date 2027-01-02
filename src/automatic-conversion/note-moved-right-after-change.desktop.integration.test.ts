@@ -80,7 +80,7 @@ interface TestableSettingsTab extends PluginSettingTab {
 /**
  * How the note is changed.
  * - `adapter` leaves no content cached, so the probe itself reads the file and is the one to miss it.
- * - `vault` leaves the new content cached, so the probe succeeds and the conversion misses the file.
+ * - `vault` leaves the new content cached, so the probe succeeds and the conversion is the first to look for the file.
  */
 type Writer = 'adapter' | 'vault';
 
