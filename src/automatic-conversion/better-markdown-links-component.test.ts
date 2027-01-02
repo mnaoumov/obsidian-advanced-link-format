@@ -10,11 +10,14 @@ import type {
   Pos,
   Reference,
   TAbstractFile,
-  TFile
+  TFile,
+  Vault
 } from 'obsidian';
+import type { MockInstance } from 'vitest';
 
 import { FILE_SYSTEM_TIMEOUT_MESSAGE } from '@mnaoumov/obsidian-lib/file-system-timeout';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
+import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import {
   App as AppCls,
@@ -122,6 +125,12 @@ interface EditorSuggestStub {
  * is what the probe is asserted to have passed along, so it must not be empty.
  */
 const NOTE_CONTENT = 'note content';
+
+/**
+ * What Obsidian's read of a file that is not there fails with.
+ */
+const MISSING_FILE_MESSAGE = 'ENOENT: no such file or directory, open \'note.md\'';
+const RENAMED_PATH = 'renamed.md';
 
 interface CreateContextOptions {
   readonly files?: ConfiguredFiles;
@@ -321,6 +330,21 @@ function makeTFolder(path: string): TAbstractFile {
   return castTo<TAbstractFile>(TFolderCls.create__(realVault, path));
 }
 
+/**
+ * Renames the note while its next read is in flight, so that read looks for it at its old path, as it does when
+ * Obsidian has queued the rename first.
+ *
+ * @param context - The test context.
+ * @param file - The note.
+ * @returns The spy on the read, which reads for real after that.
+ */
+function renameDuringNextRead(context: TestContext, file: TFile): MockInstance<Vault['cachedRead']> {
+  return vi.spyOn(context.app.vault, 'cachedRead').mockImplementationOnce(async () => {
+    await context.app.vault.rename(file, RENAMED_PATH);
+    throw new Error(MISSING_FILE_MESSAGE);
+  });
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
@@ -481,6 +505,75 @@ describe('BetterMarkdownLinksComponent', () => {
       await expect(handleModify(context.component, makeTFile('note.md'))).rejects.toThrow('boom');
     });
 
+    it('should return when the file is gone before Obsidian has marked the note as deleted', async () => {
+      const context = createContext();
+      vi.spyOn(context.app.vault, 'cachedRead').mockRejectedValue(new Error(MISSING_FILE_MESSAGE));
+
+      await handleModify(context.component, makeTFile('gone.md'));
+
+      expect(context.convertLinksInFile).not.toHaveBeenCalled();
+    });
+
+    it('should return when the note disappears during its conversion', async () => {
+      const context = createContext();
+      const file = ensureNonNullable(context.app.vault.getFileByPath('note.md'));
+      vi.mocked(getReferences).mockReturnValue([makeLink('original')]);
+      context.convertLinksInFile.mockImplementation(async () => {
+        await context.app.vault.delete(file);
+        throw new Error('File \'note.md\' not found');
+      });
+
+      await expect(handleModify(context.component, file)).resolves.toBeUndefined();
+      expect(context.convertLinksInFile).toHaveBeenCalledOnce();
+    });
+
+    it('should convert a note renamed while its content is being read', async () => {
+      const context = createContext();
+      const file = ensureNonNullable(context.app.vault.getFileByPath('note.md'));
+      vi.mocked(getReferences).mockReturnValue([makeLink('original')]);
+      renameDuringNextRead(context, file);
+
+      await handleModify(context.component, file);
+
+      expect(context.convertLinksInFile).toHaveBeenCalledOnce();
+      expect(getProcessFileAbortControllers(context.component).size).toBe(0);
+    });
+
+    it('should convert a note renamed again while the plugin looks for it', async () => {
+      const context = createContext();
+      const file = ensureNonNullable(context.app.vault.getFileByPath('note.md'));
+      vi.mocked(getReferences).mockReturnValue([makeLink('original')]);
+      renameDuringNextRead(context, file);
+      vi.spyOn(context.app.vault.adapter, 'exists').mockImplementationOnce(async () => {
+        await context.app.vault.rename(file, 'renamed again.md');
+        return false;
+      });
+
+      await handleModify(context.component, file);
+
+      expect(context.convertLinksInFile).toHaveBeenCalledOnce();
+    });
+
+    it('should not convert a note renamed to an ignored path while its content is being read', async () => {
+      const context = createContext();
+      const file = ensureNonNullable(context.app.vault.getFileByPath('note.md'));
+      context.isPathIgnored.mockImplementation((path: string) => path === RENAMED_PATH);
+      vi.mocked(getReferences).mockReturnValue([makeLink('original')]);
+      renameDuringNextRead(context, file);
+
+      await handleModify(context.component, file);
+
+      expect(context.convertLinksInFile).not.toHaveBeenCalled();
+    });
+
+    it('should report a failure that is not caused by the rename', async () => {
+      const context = createContext();
+      const file = ensureNonNullable(context.app.vault.getFileByPath('note.md'));
+      renameDuringNextRead(context, file).mockRejectedValue(new Error('boom'));
+
+      await expect(handleModify(context.component, file)).rejects.toThrow('boom');
+    });
+
     describe('while the vault is busy', () => {
       beforeEach(() => {
         vi.useFakeTimers();
@@ -517,6 +610,19 @@ describe('BetterMarkdownLinksComponent', () => {
 
         cachedRead.mockResolvedValue(NOTE_CONTENT);
         await vi.advanceTimersByTimeAsync(POSTPONED_CONVERSION_DELAY_IN_MILLISECONDS * 2);
+
+        expect(vi.mocked(parseMetadata)).toHaveBeenCalledOnce();
+      });
+
+      it('should convert the note a minute later when looking for a missing file timed out', async () => {
+        const context = createContext({ files: { 'note.md': NOTE_CONTENT } });
+        vi.spyOn(context.app.vault, 'cachedRead').mockRejectedValueOnce(new Error(MISSING_FILE_MESSAGE));
+        const doesFileExist = vi.spyOn(context.app.vault.adapter, 'exists').mockRejectedValue(new Error(FILE_SYSTEM_TIMEOUT_MESSAGE));
+        await modifyWhileBusy(context);
+        expect(vi.mocked(parseMetadata)).not.toHaveBeenCalled();
+
+        doesFileExist.mockRestore();
+        await vi.advanceTimersByTimeAsync(POSTPONED_CONVERSION_DELAY_IN_MILLISECONDS);
 
         expect(vi.mocked(parseMetadata)).toHaveBeenCalledOnce();
       });
