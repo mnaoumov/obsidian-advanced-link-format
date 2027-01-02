@@ -23,7 +23,7 @@ Four commands are available in the Command Palette:
 
 The button below writes a note whose every link is an embed — a plain one, one carrying an alias, and a wikilink embed — and opens it:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Create a note full of embeds
 ---
@@ -32,7 +32,7 @@ await require('/demoSetup.ts').openEmbeddedNote(app);
 
 Manual equivalent: create a note and write some `![...]` embeds in it.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Demote embeds in the current file
 ---
@@ -58,14 +58,14 @@ becomes
   - Diagram.png
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Append the file name as a sub-bullet
 ---
 await require('/demoSetup.ts').changeSettings(app, { shouldAppendFileNameWhenDemotingEmbeds: true });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Back to the default (no sub-bullet)
 ---

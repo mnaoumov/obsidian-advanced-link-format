@@ -21,21 +21,21 @@ Run a convert command from [03 Convert links](<./03 Convert links.md>) over an o
 
 To see the plugin write such links itself, each button below forces a **Link path format** and the two leading-character settings, sets **Link syntax** to **Markdown** (this vault otherwise follows Obsidian's **Use `[[Wikilinks]]`**, which is on by default), and writes a note holding a fresh link to each target above, generated exactly the way Obsidian generates the link you type:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Write relative links with a leading dot
 ---
 await require('/demoSetup.ts').writeLinksWithPathFormat(app, { linkPathFormatMode: 'RelativePathToTheSource', shouldUseLeadingDotForRelativePaths: true });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Write relative links without the leading dot
 ---
 await require('/demoSetup.ts').writeLinksWithPathFormat(app, { linkPathFormatMode: 'RelativePathToTheSource', shouldUseLeadingDotForRelativePaths: false });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Write vault-absolute links with a leading slash
 ---
@@ -46,7 +46,7 @@ Without the leading dot, `Targets/Simple note.md` could mean a folder beside thi
 
 Manual equivalent: set **Link syntax** to **Markdown**, pick the **Link path format**, and toggle **Should use leading dot for relative paths** or **Should use leading slash for absolute paths** in **Settings -> Community plugins -> `Advanced Link Format`**, then type a link with `[[` in any note.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Back to the defaults
 ---
@@ -62,21 +62,21 @@ Writing links relative is half of it. The other half is how Obsidian *reads* the
 - `[[Simple note]]`, typed into this note, resolves today, through Obsidian's vault-wide name match. With strict resolution on it shows as unresolved, because `Simple note.md` is neither beside this note nor at the vault root.
 - [Simple note](<./Materials/02 Relative links/Targets/Simple note.md>) - resolves either way, because it names the path relative to this note.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn strict resolution on
 ---
 await require('/demoSetup.ts').changeSettings(app, { shouldResolveLinksStrictly: true, shouldResolveUniqueNamesWhenStrict: false });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn strict resolution off
 ---
 await require('/demoSetup.ts').changeSettings(app, { shouldResolveLinksStrictly: false, shouldResolveUniqueNamesWhenStrict: false });
 ```
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn strict resolution on, with unique names
 ---
